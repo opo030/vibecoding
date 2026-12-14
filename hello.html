@@ -22,7 +22,15 @@ h1, p {
 <body>
 <h1>중앙고등학교 바이브코딩 시작!</h1>
 <p>내 이름: [김한결]</p>
-<button onclick="document.getElementById('message').textContent='오늘도 1% 성장!'">오늘의 각오</button>
+<button onclick="document.getElementById('message').textContent='노력하는자가 성공한다!'">오늘의 각오</button>
 <p id="message"></p>
 </body>
 </html>
+<p id="count">누른 횟수: 0회</p>
+<script>
+let count = 0;
+document.querySelector("button").addEventListener("click", () => {
+  count++;
+  document.getElementById("count").textContent = `누른 횟수: ${count}회`;
+});
+</script>
