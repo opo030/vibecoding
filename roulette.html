@@ -508,6 +508,7 @@
       function selectLadderPlayer(index) {
         if (ladderAnimating) return;
         ladderAnimating = true;
+        hideAnnouncement();
         ladderResult.hidden = true;
         ladderResult.textContent = "";
         ladderAllResults.hidden = true;
@@ -572,23 +573,40 @@
           finish();
           return;
         }
-        const startTime = performance.now();
-        const startScroll = window.scrollY;
+        const currentScroll = window.scrollY;
         const ladderTop = Math.max(0, ladderWrap.getBoundingClientRect().top + window.scrollY - 32);
         const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        const startScroll = Math.min(currentScroll, ladderTop);
         const endScroll = Math.min(maxScroll, Math.max(startScroll, ladderTop + height - window.innerHeight + 280));
         const duration = 6000;
-        const animate = now => {
-          const progress = Math.min((now - startTime) / duration, 1);
-          path.style.strokeDashoffset = String(length * (1 - progress));
-          const point = path.getPointAtLength(length * progress);
-          runner.setAttribute("cx", String(point.x));
-          runner.setAttribute("cy", String(point.y));
-          window.scrollTo(0, startScroll + (endScroll - startScroll) * progress);
-          if (progress < 1) requestAnimationFrame(animate);
-          else finish();
+        const playLadder = () => {
+          const startTime = performance.now();
+          const animate = now => {
+            const progress = Math.min((now - startTime) / duration, 1);
+            path.style.strokeDashoffset = String(length * (1 - progress));
+            const point = path.getPointAtLength(length * progress);
+            runner.setAttribute("cx", String(point.x));
+            runner.setAttribute("cy", String(point.y));
+            window.scrollTo(0, startScroll + (endScroll - startScroll) * progress);
+            if (progress < 1) requestAnimationFrame(animate);
+            else finish();
+          };
+          requestAnimationFrame(animate);
         };
-        requestAnimationFrame(animate);
+        if (currentScroll > ladderTop) {
+          const resetStart = performance.now();
+          const resetDuration = Math.min(900, Math.max(320, (currentScroll - ladderTop) * 0.35));
+          const returnToTop = now => {
+            const progress = Math.min((now - resetStart) / resetDuration, 1);
+            const eased = 1 - Math.pow(1 - progress, 3);
+            window.scrollTo(0, currentScroll + (ladderTop - currentScroll) * eased);
+            if (progress < 1) requestAnimationFrame(returnToTop);
+            else playLadder();
+          };
+          requestAnimationFrame(returnToTop);
+        } else {
+          playLadder();
+        }
       }
     }
 
