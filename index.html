@@ -7,7 +7,7 @@
   <title>중앙고등학교 바이브코딩 시작! - 개인 진학 포트폴리오</title>
   <style>
     html { scroll-behavior: smooth; }
-    #about, #subjects, #projects, #roadmap, #reading, #activities { scroll-margin-top: 80px; }
+    #about, #subjects, #skills, #projects, #roadmap, #reading, #interview, #activities, #guestbook { scroll-margin-top: 80px; }
     :root {
       --bg: #f8fafc;
       --card: #ffffff;
@@ -18,6 +18,12 @@
     body.dark .hero { background: linear-gradient(135deg, #312e81, #164e63); }
     body.dark .navbar { border-color: #334155; }
     body.dark .secondary { color: #c7d2fe; border-color: #818cf8; }
+    body.dark .project-form input, body.dark .project-form select, body.dark .project-form textarea,
+    body.dark .guestbook-form input, body.dark .guestbook-form textarea, body.dark .search-input {
+      background-color: #0f172a;
+      color: #f8fafc;
+      border-color: #475569;
+    }
     body {
       margin: 0;
       font-family: "Noto Sans KR", Arial, sans-serif;
@@ -25,6 +31,20 @@
       color: var(--text);
       line-height: 1.6;
     }
+    #scroll-progress { position: fixed; top: 0; left: 0; z-index: 100; width: 0; height: 3px; background: linear-gradient(90deg, #2563eb, #06b6d4); pointer-events: none; }
+    :focus-visible {
+      outline: 3px solid #2563eb;
+      outline-offset: 3px;
+      box-shadow: 0 0 0 5px rgba(37,99,235,.2);
+    }
+    .js .reveal { opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .6s ease; }
+    .js .reveal.is-visible { opacity: 1; transform: none; }
+    .project-banner img { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
+    .project-image-preview { grid-column: 1 / -1; width: 180px; max-height: 130px; border-radius: 10px; object-fit: cover; }
+    .growth-note { max-width: 900px; margin: 0 auto; padding: 28px; border-left: 5px solid var(--accent); border-radius: 16px; background: linear-gradient(135deg, #eef2ff, var(--card)); box-shadow: 0 8px 24px rgba(15,23,42,.08); }
+    .growth-note h2 { margin: 0 0 18px; color: var(--accent); text-align: left; }
+    .growth-note-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .growth-note-grid h3 { margin: 0 0 6px; }
     .navbar {
       position: sticky;
       top: 0;
@@ -146,7 +166,10 @@
       border-radius: 999px;
       background: #e0e7ff;
       color: var(--accent);
+      font-weight: 600;
+      transition: transform .2s ease, box-shadow .2s ease;
     }
+    .keywords span:hover { transform: translateY(-2px); box-shadow: 0 5px 14px rgba(79,70,229,.18); }
     .stats {
       grid-template-columns: repeat(3, 1fr);
       margin-top: 24px;
@@ -159,6 +182,14 @@
       color: var(--accent);
       font-size: 32px;
     }
+    .skill-list { display: grid; gap: 18px; max-width: 900px; margin: 0 auto; padding: 28px; border-radius: 16px; background: var(--card); box-shadow: 0 8px 24px rgba(15,23,42,.08); }
+    .skill-row { display: grid; grid-template-columns: 130px minmax(80px, 1fr) 180px 48px; grid-template-areas: "name bar range value"; align-items: center; gap: 14px; }
+    .skill-name { grid-area: name; }
+    .skill-track { grid-area: bar; height: 12px; overflow: hidden; border-radius: 999px; background: #e2e8f0; }
+    .skill-fill { display: block; width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #4f46e5, #06b6d4); transition: width .2s ease; }
+    .skill-range { grid-area: range; width: 100%; accent-color: var(--accent); }
+    .skill-value { grid-area: value; color: var(--accent); font-weight: 700; text-align: right; }
+    .skill-range:focus-visible { outline: 3px solid #2563eb; outline-offset: 3px; }
     .section {
       max-width: 1100px;
       margin: 0 auto;
@@ -221,6 +252,31 @@
     .project-card.hidden {
       display: none;
     }
+    .project-card { position: relative; }
+    .delete-project {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      z-index: 1;
+      width: 28px;
+      height: 28px;
+      border: 0;
+      border-radius: 50%;
+      background: rgba(15,23,42,.75);
+      color: #ffffff;
+      cursor: pointer;
+    }
+    .project-form { margin-top: 24px; padding: 20px; background: var(--card); border-radius: 16px; }
+    .project-form summary { color: var(--accent); font-weight: 700; cursor: pointer; }
+    .project-form form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+    .project-form label { display: grid; gap: 6px; }
+    .project-form input, .project-form select, .project-form textarea {
+      width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid #cbd5e1;
+      border-radius: 8px; background: var(--card); color: var(--text); font: inherit;
+    }
+    .project-form textarea { min-height: 76px; resize: vertical; }
+    .project-form .wide { grid-column: 1 / -1; }
+    .project-form button { justify-self: start; padding: 10px 16px; border: 0; border-radius: 8px; background: var(--accent); color: #fff; cursor: pointer; }
     .category {
       display: inline-block;
       margin-bottom: 12px;
@@ -307,12 +363,43 @@
       color: var(--text);
       cursor: pointer;
     }
+    @media (prefers-reduced-motion: reduce) {
+      .js .reveal { opacity: 1; transform: none; transition: none; }
+    }
     .reading-card blockquote {
       margin: 16px 0;
       padding-left: 14px;
       border-left: 3px solid var(--accent);
       color: #475569;
     }
+    .interview-list { display: grid; gap: 12px; max-width: 900px; margin: 0 auto; }
+    .qa-item { overflow: hidden; border-radius: 12px; background: var(--card); box-shadow: 0 6px 18px rgba(15,23,42,.08); }
+    .qa-question { display: flex; width: 100%; justify-content: space-between; gap: 16px; padding: 18px 22px; border: 0; background: transparent; color: var(--text); font: inherit; font-weight: 700; text-align: left; cursor: pointer; }
+    .qa-question span:last-child { color: var(--accent); transition: transform .3s ease; }
+    .qa-question[aria-expanded="true"] span:last-child { transform: rotate(45deg); }
+    .qa-answer { max-height: 0; overflow: hidden; opacity: 0; transition: max-height .35s ease, opacity .25s ease; }
+    .qa-answer.open { opacity: 1; }
+    .qa-answer p { margin: 0; padding: 0 22px 18px; }
+    .answer-example { max-width: 900px; margin: 24px auto 0; padding: 22px; border-left: 4px solid var(--accent); border-radius: 12px; background: var(--card); }
+    .answer-example h3 { margin: 0 0 10px; color: var(--accent); }
+    .guestbook-form { display: grid; gap: 12px; max-width: 900px; margin: 0 auto 24px; padding: 22px; border-radius: 16px; background: var(--card); }
+    .guestbook-form label { display: grid; gap: 6px; }
+    .guestbook-form input, .guestbook-form textarea { box-sizing: border-box; width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; background: var(--card); color: var(--text); font: inherit; }
+    .guestbook-form textarea { min-height: 90px; resize: vertical; }
+    .guestbook-form button, .backup-controls button { justify-self: start; padding: 10px 16px; border: 0; border-radius: 8px; background: var(--accent); color: #fff; cursor: pointer; }
+    .guestbook-list { display: grid; gap: 12px; max-width: 900px; margin: 0 auto; padding: 0; list-style: none; }
+    .guestbook-entry { padding: 18px 22px; border-radius: 12px; background: var(--card); box-shadow: 0 6px 18px rgba(15,23,42,.08); }
+    .guestbook-entry p { margin: 8px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .guestbook-date { margin-left: 10px; color: #64748b; font-size: 13px; }
+    .backup-controls { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    .backup-controls input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+    .print-control { position: relative; display: inline-block; }
+    .print-control button { padding: 8px 12px; border: 0; border-radius: 8px; background: var(--accent); color: #fff; cursor: pointer; }
+    .print-tooltip { position: absolute; right: 0; bottom: calc(100% + 8px); z-index: 5; width: 230px; padding: 8px 10px; border-radius: 8px; background: #0f172a; color: #fff; font-size: 13px; opacity: 0; visibility: hidden; transition: opacity .2s ease; }
+    .print-control:hover .print-tooltip, .print-control:focus-within .print-tooltip { opacity: 1; visibility: visible; }
+    .empty-projects { grid-column: 1 / -1; margin: 0; padding: 36px 20px; border: 2px dashed #cbd5e1; border-radius: 16px; color: #64748b; text-align: center; }
+    #settings { padding-top: 32px; text-align: center; }
+    #reset-sample { padding: 10px 16px; border: 1px solid #ef4444; border-radius: 8px; background: transparent; color: #b91c1c; cursor: pointer; }
     .search-input {
       width: min(360px, 100%);
       margin-bottom: 16px;
@@ -388,11 +475,20 @@
       transform: translate(-50%, 0);
     }
     @media print {
-      .navbar, .filters, .top-button { display: none !important; }
+      @page { margin: 14mm; }
+      .navbar, .filters, .top-button, #print-control, .backup-controls, #settings,
+      .project-form, .delete-project, .guestbook-form, .search-input, .skill-range,
+      .toast, .modal, #scroll-progress { display: none !important; }
       body { background: #fff !important; color: #000 !important; }
       .card, .about-card, .stat-card, .timeline-item, .modal-box { background: #fff !important; }
       .card, .about-card, .stat-card, .timeline-item, .modal-box { border: 1px solid #000 !important; }
       .card, .about-card, .stat-card, .timeline-item, .modal-box { box-shadow: none !important; }
+      .qa-answer { max-height: none !important; opacity: 1 !important; }
+      .reveal { opacity: 1 !important; transform: none !important; }
+      .card {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
       .card-grid, .about-grid, .stats { break-inside: avoid; }
       .section, .about { padding: 16px 0; }
       a { color: #000 !important; text-decoration: none; }
@@ -403,9 +499,16 @@
       .menu { flex-wrap: wrap; gap: 12px; }
     }
     @media (max-width: 768px) {
+      body { overflow-x: hidden; }
+      * { word-break: break-word; }
+      main, section, article, p, a, td, th { min-width: 0; overflow-wrap: anywhere; }
       .section, .about { padding-left: 16px; padding-right: 16px; }
       .card-grid, .about-grid, .stats { grid-template-columns: 1fr; }
       .activity-table { display: block; overflow-x: auto; }
+      .project-form form { grid-template-columns: 1fr; }
+      .project-form .wide { grid-column: auto; }
+      .skill-row { grid-template-columns: minmax(0, 1fr) 48px; grid-template-areas: "name value" "bar range"; gap: 8px 12px; }
+      .growth-note-grid { grid-template-columns: 1fr; }
       .menu-toggle { display: block; }
       .menu { display: none; width: 100%; flex-direction: column; }
       .menu.open { display: flex; }
@@ -414,17 +517,20 @@
   </style>
 </head>
 <body>
+  <div id="scroll-progress" role="progressbar" aria-label="페이지 읽기 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
   <nav class="navbar">
     <a class="logo" href="#">중앙고 포트폴리오</a>
     <button class="menu-toggle" id="menu-toggle" aria-label="메뉴 열기">☰</button>
     <div class="menu">
       <a href="#about">소개</a>
+      <a href="#skills">핵심 역량</a>
       <a href="#projects">프로젝트</a>
       <a href="#roadmap">진로로드맵</a>
       <a href="#reading">독서탐구</a>
+      <a href="#interview">면접 Q&amp;A</a>
       <a href="#activities">활동기록</a>
     </div>
-    <button class="dark-toggle" id="dark-toggle">🌙 다크모드</button>
+    <button class="dark-toggle" id="dark-toggle" aria-label="다크 모드 전환">🌙 다크모드</button>
   </nav>
   <main>
     <section class="hero">
@@ -436,28 +542,28 @@
         <a class="button secondary" href="#about">자기소개 요약</a>
       </div>
     </section>
-    <section class="about" id="about">
+    <section class="about reveal" id="about">
       <div class="about-grid">
         <article class="about-card">
           <h2>나의 진로 비전 &amp; 지원 동기</h2>
-          <p>소프트웨어학과, 컴퓨터공학과, 경영학과를 탐색하며 기술과 경영을 연결할 진로를 설계합니다.<br>데이터 분석과 문제 해결을 핵심 관심사로 삼아 사회 문제를 발견하고 해결책을 만들고 싶습니다.<br>교과 탐구와 바이브코딩 경험을 바탕으로 사용자 중심의 실용적인 서비스를 개발하는 전문가가 되겠습니다.</p>
+          <p>저는 소프트웨어와 데이터가 일상 속 문제를 어떻게 바꿀 수 있는지 궁금해 교과 탐구와 코딩 프로젝트를 이어가고 있습니다.<br>프로젝트를 진행하며 계획대로 되지 않는 순간에도 자료를 다시 살펴보고 작은 단위로 고쳐 가며 해결의 실마리를 찾아왔습니다.<br>아직 배우는 중인 만큼 다양한 관점을 열린 마음으로 익히고, 대학에서 컴퓨터공학과 데이터 분석을 깊이 탐구해 사람들에게 도움이 되는 기술을 만들고 싶습니다.</p>
         </article>
         <article class="about-card">
           <h3>희망 전공 / 관심 키워드 / 대표 기술</h3>
           <p>희망 전공: 소프트웨어학과 / 컴퓨터공학과 / 경영학과<br>관심 키워드: 데이터 분석 / 문제 해결<br>대표 기술: 코딩·데이터 분석</p>
           <div class="keywords">
-            <span>#데이터분석</span>
-            <span>#문제해결</span>
+            <span>#데이터</span><span>#AI윤리</span><span>#알고리즘</span><span>#문제해결</span>
+            <span>#소프트웨어</span><span>#협업</span><span>#사용자중심</span><span>#통계</span>
           </div>
         </article>
       </div>
       <div class="stats">
-        <article class="stat-card"><strong>4건</strong>수행 프로젝트</article>
+        <article class="stat-card"><strong id="project-count">4</strong>건 수행 프로젝트</article>
         <article class="stat-card"><strong>6편</strong>심화 탐구 보고서</article>
-        <article class="stat-card"><strong>12권</strong>진로 연계 독서</article>
+        <article class="stat-card"><strong id="book-count">3</strong>권 진로 연계 독서</article>
       </div>
     </section>
-    <section class="section" id="subjects">
+    <section class="section reveal" id="subjects">
       <h2>교과 세특 연계 역량</h2>
       <div class="card-grid">
         <article class="card"><h3>정보·프로그래밍</h3><p>Python과 웹 기술로 데이터를 분석하고 문제 해결 프로그램을 구현합니다.</p></article>
@@ -465,7 +571,16 @@
         <article class="card"><h3>과학 탐구 실험</h3><p>변인을 통제하고 실험 데이터를 분석해 탐구 결과를 논리적으로 정리합니다.</p></article>
       </div>
     </section>
-    <section class="section" id="projects">
+    <section class="section reveal" id="skills">
+      <h2>핵심 역량 지표</h2>
+      <div class="skill-list">
+        <div class="skill-row"><strong class="skill-name">전공 탐구력</strong><div class="skill-track"><span class="skill-fill" id="skill-fill-major"></span></div><input class="skill-range" id="skill-major" type="range" min="0" max="100" value="90" aria-label="전공 탐구력"><output class="skill-value" id="skill-value-major">90%</output></div>
+        <div class="skill-row"><strong class="skill-name">코딩 구현력</strong><div class="skill-track"><span class="skill-fill" id="skill-fill-coding"></span></div><input class="skill-range" id="skill-coding" type="range" min="0" max="100" value="85" aria-label="코딩 구현력"><output class="skill-value" id="skill-value-coding">85%</output></div>
+        <div class="skill-row"><strong class="skill-name">협업·소통</strong><div class="skill-track"><span class="skill-fill" id="skill-fill-teamwork"></span></div><input class="skill-range" id="skill-teamwork" type="range" min="0" max="100" value="88" aria-label="협업·소통"><output class="skill-value" id="skill-value-teamwork">88%</output></div>
+        <div class="skill-row"><strong class="skill-name">문제해결력</strong><div class="skill-track"><span class="skill-fill" id="skill-fill-problem"></span></div><input class="skill-range" id="skill-problem" type="range" min="0" max="100" value="92" aria-label="문제해결력"><output class="skill-value" id="skill-value-problem">92%</output></div>
+      </div>
+    </section>
+    <section class="section reveal" id="projects">
       <h2>대표 탐구 &amp; 바이브코딩 프로젝트</h2>
       <div class="filters">
         <button class="filter-btn active" data-filter="all">전체</button>
@@ -473,34 +588,32 @@
         <button class="filter-btn" data-filter="subject">교과탐구</button>
         <button class="filter-btn" data-filter="club">동아리</button>
       </div>
-      <div class="card-grid">
-        <article class="card project-card" data-category="web">
-          <div class="project-banner">💻</div>
-          <span class="category">웹·코딩</span><h3>개인 포트폴리오 웹</h3><p>진로 탐구 기록을 한눈에 보여주는 반응형 웹입니다.</p>
-          <div class="tags"><span>HTML</span><span>CSS</span><span>JavaScript</span></div>
-          <button class="detail-btn" data-title="개인 포트폴리오 웹" data-motive="진로 탐구 과정을 기록하고 공유할 필요가 있었습니다." data-process="HTML 구조와 CSS 디자인을 만들고 JavaScript로 다크모드와 필터를 구현했습니다." data-feeling="기술로 자신의 이야기를 표현하는 경험을 얻었습니다.">자세히 보기</button>
-        </article>
-        <article class="card project-card" data-category="subject">
-          <div class="project-banner">📊</div>
-          <span class="category">교과탐구</span><h3>학교 문제 데이터 분석</h3><p>설문 데이터를 분석해 학교 생활 개선 아이디어를 도출했습니다.</p>
-          <div class="tags"><span>Python</span><span>데이터분석</span></div>
-          <button class="detail-btn" data-title="학교 문제 데이터 분석" data-motive="학교 생활의 불편함을 객관적 자료로 확인하고 싶었습니다." data-process="설문 설계, 데이터 정리, 시각화, 개선안 제안을 진행했습니다." data-feeling="통계가 실제 문제 해결에 쓰이는 과정을 배웠습니다.">자세히 보기</button>
-        </article>
-        <article class="card project-card" data-category="club">
-          <div class="project-banner">🤖</div>
-          <span class="category">동아리</span><h3>Ollama 챗봇 제작</h3><p>로컬 AI를 활용해 동아리 안내 챗봇을 만들었습니다.</p>
-          <div class="tags"><span>Ollama</span><span>Prompt</span></div>
-          <button class="detail-btn" data-title="Ollama 챗봇 제작" data-motive="동아리 정보를 빠르고 쉽게 제공할 방법이 필요했습니다." data-process="프롬프트를 설계하고 Ollama 모델로 대화 흐름을 테스트했습니다." data-feeling="AI의 한계와 협업의 중요성을 이해하게 되었습니다.">자세히 보기</button>
-        </article>
-        <article class="card project-card" data-category="subject">
-          <div class="project-banner">🌱</div>
-          <span class="category">교과탐구</span><h3>환경 데이터 탐구</h3><p>공공 데이터를 활용해 지역 환경 문제의 경향을 분석했습니다.</p>
-          <div class="tags"><span>Excel</span><span>공공데이터</span></div>
-          <button class="detail-btn" data-title="환경 데이터 탐구" data-motive="지역 환경 변화의 원인과 경향을 데이터로 알아보고 싶었습니다." data-process="공공 데이터를 수집·정리하고 그래프와 비교 분석을 수행했습니다." data-feeling="데이터 출처와 해석의 신뢰성을 중요하게 생각하게 되었습니다.">자세히 보기</button>
-        </article>
-      </div>
+      <div class="card-grid" id="project-grid"></div>
+      <details class="project-form">
+        <summary>＋ 새 프로젝트 추가</summary>
+        <form id="project-form">
+          <label>제목<input name="title" required></label>
+          <label>카테고리<select name="category" required><option value="">선택</option><option value="web">웹·코딩</option><option value="subject">교과탐구</option><option value="club">동아리</option></select></label>
+          <label class="wide">요약<textarea name="summary" required></textarea></label>
+          <label class="wide">사용기술 (쉼표로 구분)<input name="technologies" required></label>
+          <label class="wide">이미지 (선택, 512KB 이하)<input id="project-image" type="file" accept="image/*"></label>
+          <img class="project-image-preview wide" id="project-image-preview" alt="프로젝트 이미지 미리보기" hidden>
+          <label class="wide">동기/결과<textarea name="details" required></textarea></label>
+          <button type="submit">추가</button>
+        </form>
+      </details>
     </section>
-    <section class="section" id="roadmap">
+    <section class="section reveal" id="growth-note-section">
+      <aside class="growth-note">
+        <h2>시행착오와 성장 노트</h2>
+        <div class="growth-note-grid">
+          <article><h3>겪었던 문제</h3><p>설문 응답 형식이 달라 결과를 항목별로 비교하기 어려웠습니다.</p></article>
+          <article><h3>해결 방법</h3><p>질문별 분류 기준을 정리하고 응답 형식을 통일해 다시 분석했습니다.</p></article>
+          <article><h3>배운 점</h3><p>분석 전 문제와 데이터 기준을 명확히 해야 결과를 믿을 수 있음을 배웠습니다.</p></article>
+        </div>
+      </aside>
+    </section>
+    <section class="section reveal" id="roadmap">
       <h2>고교 3년 진로 성장 로드맵</h2>
       <div class="timeline">
         <article class="timeline-item"><h3>1학년 · 기초 탐색</h3><p>관심 분야를 탐색하고 코딩·독서·동아리 활동으로 기초 역량을 쌓습니다.</p></article>
@@ -508,27 +621,20 @@
         <article class="timeline-item"><h3>3학년 · 전공 연결</h3><p>탐구 경험을 전공과 연결하고 진로 목표에 맞춰 포트폴리오를 완성합니다.</p></article>
       </div>
     </section>
-    <section class="section" id="reading">
+    <section class="section reveal" id="reading">
       <h2>진로 연계 독서 탐구 기록</h2>
-      <div class="card-grid">
-        <article class="card reading-card">
-          <h3>데이터를 디자인하다</h3><p>저자: 김데이터</p>
-          <blockquote>"데이터는 질문을 만드는 출발점이다."</blockquote>
-          <p>진로 연결: 데이터 분석으로 사회 문제를 이해하는 공학자에게 필요한 관점을 배웠습니다.</p>
-        </article>
-        <article class="card reading-card">
-          <h3>엔지니어의 생각법</h3><p>저자: 이공학</p>
-          <blockquote>"좋은 해결책은 문제를 정확히 정의하는 데서 시작한다."</blockquote>
-          <p>진로 연결: 공학적 문제 정의와 검증 과정을 진로 탐구에 적용하고 싶습니다.</p>
-        </article>
-        <article class="card reading-card">
-          <h3>협업의 기술</h3><p>저자: 박협업</p>
-          <blockquote>"서로 다른 관점이 더 나은 답을 만든다."</blockquote>
-          <p>진로 연결: 팀 프로젝트에서 다양한 의견을 조율하는 협업 역량을 키우고 싶습니다.</p>
-        </article>
-      </div>
+      <div class="card-grid" id="book-grid"></div>
+      <details class="project-form">
+        <summary>＋ 독서 기록 추가</summary>
+        <form id="book-form">
+          <label>책 제목<input name="title" required></label>
+          <label>저자<input name="author" required></label>
+          <label class="wide">진로 연결점<textarea name="connection" required></textarea></label>
+          <button type="submit">추가</button>
+        </form>
+      </details>
     </section>
-    <section class="section" id="activities">
+    <section class="section reveal" id="activities">
       <h2>수상 및 주요 활동 기록</h2>
       <div class="activity-summary">
         <p><strong>동기:</strong> 진로 선택의 기준을 명확히 하기 위해 학생의 진로 탐색을 위한 강의를 신청했습니다.</p>
@@ -546,6 +652,47 @@
           <tr><td>2025.09</td><td>진로 포트폴리오 웹 제작</td><td>프로젝트</td><td>개발 · HTML/CSS/JS 웹 구현</td></tr>
         </tbody>
       </table>
+      <p id="activity-empty" role="status" hidden>일치하는 활동 기록이 없습니다.</p>
+    </section>
+    <section class="section reveal" id="interview">
+      <h2>면접 대비 핵심 Q&amp;A</h2>
+      <div class="interview-list">
+        <article class="qa-item">
+          <button class="qa-question" type="button" aria-expanded="false" aria-controls="qa-motive"><span>지원 동기</span><span aria-hidden="true">＋</span></button>
+          <div class="qa-answer" id="qa-motive" aria-hidden="true"><p>기술과 데이터를 활용해 실제 생활의 문제를 해결하는 과정에 관심이 생겨 지원했습니다. 학교 프로젝트를 통해 문제를 구체화하고 작은 기능으로 해결책을 구현하는 경험을 쌓았으며, 대학에서 이를 더 체계적으로 배우고 싶습니다.</p></div>
+        </article>
+        <article class="qa-item">
+          <button class="qa-question" type="button" aria-expanded="false" aria-controls="qa-error"><span>가장 어려웠던 오류 해결</span><span aria-hidden="true">＋</span></button>
+          <div class="qa-answer" id="qa-error" aria-hidden="true"><p>웹 프로젝트에서 화면에 표시된 값과 실제 데이터가 일치하지 않는 문제가 가장 어려웠습니다. 재현 조건을 확인하고 입력·렌더링 과정을 나눠 점검해 원인을 좁혔습니다. 이후 작은 단위로 수정하고 다시 확인하며, 오류를 추측보다 검증으로 해결하는 습관을 얻었습니다.</p></div>
+        </article>
+        <article class="qa-item">
+          <button class="qa-question" type="button" aria-expanded="false" aria-controls="qa-team"><span>협업 경험</span><span aria-hidden="true">＋</span></button>
+          <div class="qa-answer" id="qa-team" aria-hidden="true"><p>팀 탐구에서 설문 분석과 개선안 발표를 함께 진행했습니다. 역할과 일정을 먼저 정리하고, 서로 다른 의견은 자료와 사용자 관점에 비춰 조율했습니다. 그 결과 각자 맡은 일을 연결해 하나의 제안으로 정리하는 협업의 중요성을 배웠습니다.</p></div>
+        </article>
+        <article class="qa-item">
+          <button class="qa-question" type="button" aria-expanded="false" aria-controls="qa-plan"><span>진학 후 계획</span><span aria-hidden="true">＋</span></button>
+          <div class="qa-answer" id="qa-plan" aria-hidden="true"><p>기초 프로그래밍과 자료구조를 탄탄히 익힌 뒤 데이터 분석과 사용자 중심 서비스 개발을 심화하고 싶습니다. 수업에서 배운 내용을 팀 프로젝트와 교내외 활동에 적용하고, 결과를 기록하며 지속적으로 개선하겠습니다.</p></div>
+        </article>
+      </div>
+      <article class="answer-example">
+        <h3>면접 답변 예시 · 가장 기억에 남는 문제 해결 경험</h3>
+        <p>제가 가장 기억에 남는 경험은 급식 잔반 줄이기 웹앱을 기획하고 만든 일입니다.<br>잔반 문제를 단순한 안내만으로 해결하기보다, 학생들이 참여하기 쉬운 방법이 필요하다고 생각했습니다.<br>그래서 잔반 현황을 기록하고 확인할 수 있는 기능을 중심으로 해결 방향을 구체화했습니다.<br>이 과정에서 문제를 사용자 관점에서 정의하고, 작은 기능부터 검증하는 태도가 중요하다는 점을 배웠습니다.</p>
+        <small>실제 구현한 기능과 본인의 경험에 맞게 답변을 다듬어 주세요.</small>
+      </article>
+    </section>
+    <section class="section reveal" id="guestbook">
+      <h2>피드백 &amp; 응원 한마디</h2>
+      <form class="guestbook-form" id="guestbook-form">
+        <label>작성자<input name="author" maxlength="40" required></label>
+        <label>내용<textarea name="content" maxlength="500" required></textarea></label>
+        <button type="submit">남기기</button>
+      </form>
+      <ul class="guestbook-list" id="guestbook-list"></ul>
+    </section>
+    <section class="section reveal" id="settings">
+      <h2>설정</h2>
+      <p>샘플 프로젝트·독서 데이터와 저장된 역량·방명록을 기본 상태로 되돌립니다.</p>
+      <button id="reset-sample" type="button">샘플 데이터로 초기화</button>
     </section>
   </main>
   <footer>
@@ -553,32 +700,223 @@
     <p>kimhankyeol@example.com
       <button class="copy-email" id="copy-email">이메일 복사</button>
     </p>
+    <div class="print-control" id="print-control">
+      <button id="print-portfolio" type="button" aria-label="포트폴리오를 PDF로 저장" aria-describedby="print-tooltip">🖨️ 포트폴리오 PDF 저장</button>
+      <span class="print-tooltip" id="print-tooltip" role="tooltip">인쇄 창에서 ‘PDF로 저장’을 선택하세요.</span>
+    </div>
+    <div class="backup-controls">
+      <button id="backup-export" type="button">백업 내보내기</button>
+      <button id="backup-import-button" type="button">백업 불러오기</button>
+      <input id="backup-file" type="file" accept=".json" aria-label="JSON 백업 파일 선택">
+    </div>
   </footer>
-  <button class="top-button" id="top-button">↑ 맨 위로</button>
+  <button class="top-button" id="top-button" aria-label="페이지 맨 위로 이동">↑ 맨 위로</button>
   <div class="toast" id="toast">복사되었습니다!</div>
   <div class="modal" id="project-modal">
     <div class="modal-box" role="dialog" aria-modal="true">
       <h2 id="modal-title"></h2>
-      <p><strong>탐구 동기</strong><br><span id="modal-motive"></span></p>
-      <p><strong>해결 과정</strong><br><span id="modal-process"></span></p>
-      <p><strong>느낀 점</strong><br><span id="modal-feeling"></span></p>
+      <p><strong>동기 / 결과</strong><br><span id="modal-details"></span></p>
       <button class="close-modal">닫기</button>
     </div>
   </div>
   <script>
+  document.documentElement.classList.add("js");
 const body = document.body;
 const toggle = document.querySelector("#dark-toggle");
+  const toast = document.querySelector("#toast");
+  function showToast(message) {
+    toast.textContent = message;
+    toast.classList.add("show");
+    setTimeout(() => toast.classList.remove("show"), 2000);
+  }
 if (localStorage.getItem("pf_dark") === "true") body.classList.add("dark");
 toggle.onclick = () => {
   body.classList.toggle("dark");
   localStorage.setItem("pf_dark", body.classList.contains("dark"));
 };
   const modal = document.querySelector("#project-modal");
-  document.querySelectorAll(".detail-btn").forEach(button => button.onclick = () => {
-    ["title","motive","process","feeling"].forEach(key =>
-      document.querySelector("#modal-" + key).textContent = button.dataset[key]);
-    modal.classList.add("open");
-  });
+    const projectGrid = document.querySelector("#project-grid");
+    const categoryNames = { web: "웹·코딩", subject: "교과탐구", club: "동아리" };
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, char =>
+        ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
+    }
+    let projectsData = [
+      { id: "portfolio", icon: "💻", category: "web", title: "개인 포트폴리오 웹", summary: "진로 탐구 기록을 한눈에 보여주는 반응형 웹입니다.", technologies: ["HTML", "CSS", "JavaScript"], details: "동기: 진로 탐구 과정을 기록하고 공유할 필요가 있었습니다. 결과: HTML 구조와 CSS 디자인을 만들고 JavaScript로 다크모드와 필터를 구현했습니다. 기술로 자신의 이야기를 표현하는 경험을 얻었습니다." },
+      { id: "school-data", icon: "📊", category: "subject", title: "학교 문제 데이터 분석", summary: "설문 데이터를 분석해 학교 생활 개선 아이디어를 도출했습니다.", technologies: ["Python", "데이터분석"], details: "동기: 학교 생활의 불편함을 객관적 자료로 확인하고 싶었습니다. 결과: 설문 설계, 데이터 정리, 시각화, 개선안 제안을 진행했습니다. 통계가 실제 문제 해결에 쓰이는 과정을 배웠습니다." },
+      { id: "ollama", icon: "🤖", category: "club", title: "Ollama 챗봇 제작", summary: "로컬 AI를 활용해 동아리 안내 챗봇을 만들었습니다.", technologies: ["Ollama", "Prompt"], details: "동기: 동아리 정보를 빠르고 쉽게 제공할 방법이 필요했습니다. 결과: 프롬프트를 설계하고 Ollama 모델로 대화 흐름을 테스트했습니다. AI의 한계와 협업의 중요성을 이해하게 되었습니다." },
+      { id: "environment", icon: "🌱", category: "subject", title: "환경 데이터 탐구", summary: "공공 데이터를 활용해 지역 환경 문제의 경향을 분석했습니다.", technologies: ["Excel", "공공데이터"], details: "동기: 지역 환경 변화의 원인과 경향을 데이터로 알아보고 싶었습니다. 결과: 공공 데이터를 수집·정리하고 그래프와 비교 분석을 수행했습니다. 데이터 출처와 해석의 신뢰성을 중요하게 생각하게 되었습니다." }
+    ];
+    try {
+      const savedProjects = localStorage.getItem("pf_projects_v1");
+      if (savedProjects) {
+        const parsed = JSON.parse(savedProjects);
+        if (Array.isArray(parsed)) projectsData = parsed;
+        else showToast("저장된 프로젝트 데이터 형식이 올바르지 않습니다.");
+      }
+    } catch (error) {
+      console.error("프로젝트 데이터를 불러오지 못했습니다.", error);
+      showToast("프로젝트 데이터를 불러오지 못했습니다.");
+    }
+    const makeNode = (tag, className, text) => {
+      const node = document.createElement(tag);
+      node.className = className;
+      node.innerHTML = escapeHtml(text);
+      return node;
+    };
+    function renderProjects() {
+      if (!projectsData.length) {
+        projectGrid.innerHTML = '<p class="empty-projects">등록된 프로젝트가 없습니다. 새 프로젝트를 추가해 보세요.</p>';
+        return;
+      }
+      projectGrid.replaceChildren(...projectsData.map(project => {
+        const card = makeNode("article", "card project-card", "");
+        card.dataset.category = project.category;
+        const banner = makeNode("div", "project-banner", project.icon || "✨");
+        if (project.image && project.image.startsWith("data:image/")) {
+          const image = document.createElement("img");
+          image.src = project.image;
+          image.alt = project.title;
+          banner.replaceChildren(image);
+        }
+        card.append(banner);
+        const remove = makeNode("button", "delete-project", "×");
+        remove.type = "button";
+        remove.setAttribute("aria-label", `${project.title} 삭제`);
+        remove.dataset.id = project.id;
+        card.append(remove, makeNode("span", "category", categoryNames[project.category] || project.category));
+        card.append(makeNode("h3", "", project.title), makeNode("p", "", project.summary));
+        const tags = makeNode("div", "tags", "");
+        project.technologies.forEach(technology => tags.append(makeNode("span", "", technology)));
+        const detail = makeNode("button", "detail-btn", "자세히 보기");
+        detail.type = "button";
+        detail.dataset.title = project.title;
+        detail.dataset.details = project.details;
+        card.append(tags, detail);
+        return card;
+      }));
+      const filter = document.querySelector(".filter-btn.active").dataset.filter;
+      projectGrid.querySelectorAll(".project-card").forEach(card =>
+        card.classList.toggle("hidden", filter !== "all" && card.dataset.category !== filter));
+    }
+    function saveProjects() {
+      localStorage.setItem("pf_projects_v1", JSON.stringify(projectsData));
+    }
+    function updateKpis() {
+      document.querySelector("#project-count").textContent = projectsData.length;
+      document.querySelector("#book-count").textContent = booksData.length;
+    }
+    renderProjects();
+    projectGrid.onclick = event => {
+      const target = event.target;
+      const remove = target.closest(".delete-project");
+      if (remove) {
+        projectsData = projectsData.filter(project => project.id !== remove.dataset.id);
+        saveProjects();
+        renderProjects();
+        updateKpis();
+        return;
+      }
+      const detail = target.closest(".detail-btn");
+      if (!detail) return;
+      ["title", "details"].forEach(key =>
+        document.querySelector("#modal-" + key).textContent = detail.dataset[key]);
+      modal.classList.add("open");
+    };
+    let projectImage = "";
+    const projectImageInput = document.querySelector("#project-image");
+    const projectImagePreview = document.querySelector("#project-image-preview");
+    projectImageInput.onchange = () => {
+      const file = projectImageInput.files[0];
+      projectImage = ""; projectImagePreview.hidden = true;
+      if (!file) return;
+      if (!file.type.startsWith("image/") || file.size > 512 * 1024) return showToast("512KB 이하의 이미지 파일을 선택해 주세요.");
+      const reader = new FileReader();
+      reader.onload = () => { if (projectImageInput.files[0] !== file) return; projectImage = String(reader.result); projectImagePreview.src = projectImage; projectImagePreview.hidden = false; };
+      reader.onerror = () => showToast("이미지 미리보기를 불러오지 못했습니다.");
+      reader.readAsDataURL(file);
+    };
+    document.querySelector("#project-form").onsubmit = event => {
+      event.preventDefault();
+      const form = event.currentTarget, data = new FormData(form);
+      const fields = ["title", "category", "summary", "technologies", "details"];
+      if (fields.some(key => !String(data.get(key) || "").trim())) return showToast("모든 항목을 입력해 주세요.");
+      projectsData.unshift({
+        id: crypto.randomUUID(), icon: "✨", category: data.get("category"),
+        title: String(data.get("title")).trim(), summary: String(data.get("summary")).trim(),
+        technologies: String(data.get("technologies")).split(",").map(item => item.trim()).filter(Boolean),
+        details: String(data.get("details")).trim(), image: projectImage
+      });
+      saveProjects();
+      renderProjects();
+      updateKpis();
+      form.reset();
+      projectImage = ""; projectImagePreview.hidden = true; projectImagePreview.removeAttribute("src");
+      showToast("프로젝트를 추가했습니다.");
+    };
+    const bookGrid = document.querySelector("#book-grid");
+    let booksData = [
+      { title: "데이터를 디자인하다", author: "김데이터", quote: "데이터는 질문을 만드는 출발점이다.", connection: "데이터 분석으로 사회 문제를 이해하는 공학자에게 필요한 관점을 배웠습니다." },
+      { title: "엔지니어의 생각법", author: "이공학", quote: "좋은 해결책은 문제를 정확히 정의하는 데서 시작한다.", connection: "공학적 문제 정의와 검증 과정을 진로 탐구에 적용하고 싶습니다." },
+      { title: "협업의 기술", author: "박협업", quote: "서로 다른 관점이 더 나은 답을 만든다.", connection: "팀 프로젝트에서 다양한 의견을 조율하는 협업 역량을 키우고 싶습니다." }
+    ];
+    try {
+      const savedBooks = localStorage.getItem("pf_books_v1");
+      if (savedBooks) {
+        const parsed = JSON.parse(savedBooks);
+        if (Array.isArray(parsed)) booksData = parsed;
+        else showToast("저장된 독서 데이터 형식이 올바르지 않습니다.");
+      }
+    } catch (error) {
+      console.error("독서 데이터를 불러오지 못했습니다.", error);
+      showToast("독서 데이터를 불러오지 못했습니다.");
+    }
+    function renderBooks() {
+      bookGrid.replaceChildren(...booksData.map(book => {
+        const card = makeNode("article", "card reading-card", "");
+        card.append(makeNode("h3", "", book.title), makeNode("p", "", `저자: ${book.author}`));
+        if (book.quote) card.append(makeNode("blockquote", "", `"${book.quote}"`));
+        card.append(makeNode("p", "", `진로 연결: ${book.connection}`));
+        return card;
+      }));
+    }
+    function saveBooks() {
+      localStorage.setItem("pf_books_v1", JSON.stringify(booksData));
+    }
+    renderBooks();
+    updateKpis();
+    document.querySelector("#book-form").onsubmit = event => {
+      event.preventDefault();
+      const form = event.currentTarget, data = new FormData(form);
+      const fields = ["title", "author", "connection"];
+      if (fields.some(key => !String(data.get(key) || "").trim())) return showToast("모든 항목을 입력해 주세요.");
+      booksData.unshift(Object.fromEntries(fields.map(key => [key, String(data.get(key)).trim()])));
+      saveBooks();
+      renderBooks();
+      updateKpis();
+      form.reset();
+      showToast("독서 기록을 추가했습니다.");
+    };
+    let skillValues = {};
+    try {
+      const savedSkills = JSON.parse(localStorage.getItem("pf_skills_v1") || "{}");
+      if (savedSkills && typeof savedSkills === "object" && !Array.isArray(savedSkills)) skillValues = savedSkills;
+    } catch (error) {
+      console.error("역량 지표를 불러오지 못했습니다.", error);
+      showToast("역량 지표를 불러오지 못했습니다.");
+    }
+    document.querySelectorAll(".skill-range").forEach(input => {
+      if (Number.isFinite(skillValues[input.id])) input.value = skillValues[input.id];
+      const syncSkill = () => {
+        const value = input.value;
+        document.querySelector(`#skill-fill-${input.id.slice(6)}`).style.width = `${value}%`;
+        document.querySelector(`#skill-value-${input.id.slice(6)}`).textContent = `${value}%`;
+        skillValues[input.id] = Number(value);
+        localStorage.setItem("pf_skills_v1", JSON.stringify(skillValues));
+      };
+      input.addEventListener("input", syncSkill);
+      syncSkill();
+    });
   document.querySelector(".close-modal").onclick = () => modal.classList.remove("open");
   modal.onclick = event => {
     if (event.target === modal) modal.classList.remove("open");
@@ -596,10 +934,12 @@ toggle.onclick = () => {
       card.classList.toggle("hidden", !match);
     });
   });
+  const activityRows = [...document.querySelectorAll(".activity-table tbody tr")];
+  const activityEmpty = document.querySelector("#activity-empty");
   document.querySelector("#activity-search").oninput = event => {
     const keyword = event.target.value.toLowerCase();
-    document.querySelectorAll(".activity-table tbody tr").forEach(row =>
-      row.hidden = !row.textContent.toLowerCase().includes(keyword));
+    activityRows.forEach(row => row.hidden = !row.textContent.toLowerCase().includes(keyword));
+    activityEmpty.hidden = activityRows.some(row => !row.hidden);
   };
   const menuToggle = document.querySelector("#menu-toggle");
   const menu = document.querySelector(".menu");
@@ -608,7 +948,7 @@ toggle.onclick = () => {
     link.onclick = () => menu.classList.remove("open"));
   const menuLinks = [...document.querySelectorAll(".menu a")];
   window.addEventListener("scroll", () => {
-    const current = [...document.querySelectorAll("#about,#projects,#roadmap,#reading,#activities")]
+    const current = [...document.querySelectorAll("#about,#skills,#projects,#roadmap,#reading,#interview,#activities,#guestbook")]
       .reverse().find(section => section.getBoundingClientRect().top <= 120);
     menuLinks.forEach(link =>
       link.classList.toggle("active", current && link.hash === "#" + current.id));
@@ -617,15 +957,114 @@ toggle.onclick = () => {
   window.addEventListener("scroll", () =>
     topButton.classList.toggle("show", window.scrollY >= 300));
   topButton.onclick = () => window.scrollTo({ top: 0, behavior: "smooth" });
-  const toast = document.querySelector("#toast");
+  const progress = document.querySelector("#scroll-progress");
+  const updateProgress = () => {
+    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+    const percent = maxScroll > 0 ? Math.min(100, window.scrollY / maxScroll * 100) : 0;
+    progress.style.width = `${percent}%`; progress.setAttribute("aria-valuenow", Math.round(percent));
+  };
+  window.addEventListener("scroll", updateProgress, { passive: true });
+  window.addEventListener("resize", updateProgress); updateProgress();
+  if ("IntersectionObserver" in window) {
+    const revealObserver = new IntersectionObserver(entries => entries.forEach(entry => {
+      if (entry.isIntersecting) { entry.target.classList.add("is-visible"); revealObserver.unobserve(entry.target); }
+    }), { threshold: 0.12 });
+    document.querySelectorAll(".reveal").forEach(section => revealObserver.observe(section));
+  } else document.querySelectorAll(".reveal").forEach(section => section.classList.add("is-visible"));
+  document.querySelectorAll(".qa-question").forEach(button => button.onclick = () => {
+    const answer = document.getElementById(button.getAttribute("aria-controls"));
+    const opening = button.getAttribute("aria-expanded") !== "true";
+    button.setAttribute("aria-expanded", opening);
+    answer.classList.toggle("open", opening);
+    answer.setAttribute("aria-hidden", !opening);
+    answer.style.maxHeight = opening ? `${answer.scrollHeight}px` : "0";
+  });
+  document.querySelector("#backup-export").onclick = () => {
+    try {
+      localStorage.setItem("pf_projects_v1", JSON.stringify(projectsData));
+      localStorage.setItem("pf_books_v1", JSON.stringify(booksData));
+      const backup = Object.fromEntries(["pf_projects_v1", "pf_books_v1", "pf_skills_v1"].map(key => [key, JSON.parse(localStorage.getItem(key))]));
+      const url = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" }));
+      const link = document.createElement("a");
+      link.href = url; link.download = "my_portfolio_backup.json"; link.click(); link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (error) {
+      console.error("백업 파일을 내보내지 못했습니다.", error);
+      showToast("백업 파일을 내보내지 못했습니다.");
+    }
+  };
+  document.querySelector("#backup-import-button").onclick = () => document.querySelector("#backup-file").click();
+  document.querySelector("#backup-file").onchange = async event => {
+    const file = event.target.files[0];
+    if (!file) return;
+    try {
+      const backup = JSON.parse(await file.text());
+      const valid = Array.isArray(backup["pf_projects_v1"]) && backup["pf_projects_v1"].every(item => item && typeof item.id === "string" && typeof item.title === "string" && Array.isArray(item.technologies));
+      const booksValid = Array.isArray(backup["pf_books_v1"]) && backup["pf_books_v1"].every(item => item && typeof item.title === "string" && typeof item.author === "string" && typeof item.connection === "string");
+      const skills = backup["pf_skills_v1"];
+      if (!valid || !booksValid || !skills || typeof skills !== "object" || Array.isArray(skills) || !Object.values(skills).every(value => Number.isInteger(value) && value >= 0 && value <= 100)) throw new Error("백업 데이터 형식이 올바르지 않습니다.");
+      ["pf_projects_v1", "pf_books_v1", "pf_skills_v1"].forEach(key => localStorage.setItem(key, JSON.stringify(backup[key])));
+      location.reload();
+    } catch (error) {
+      console.error("백업 파일을 불러오지 못했습니다.", error);
+      showToast("백업을 불러오지 못했습니다. JSON 형식과 저장 공간을 확인해 주세요.");
+    }
+    event.target.value = "";
+  };
+  document.querySelector("#print-portfolio").onclick = () => window.print();
+  const resetButton = document.querySelector("#reset-sample");
+  let resetArmed = false;
+  resetButton.onclick = () => {
+    if (resetArmed) {
+      ["pf_projects_v1", "pf_books_v1", "pf_skills_v1", "pf_guestbook_v1"].forEach(key => localStorage.removeItem(key));
+      location.reload(); return;
+    }
+    resetArmed = true; resetButton.textContent = "한 번 더 누르면 초기화됩니다";
+    setTimeout(() => { resetArmed = false; resetButton.textContent = "샘플 데이터로 초기화"; }, 4000);
+  };
+  let guestbookData = [];
+  try {
+    guestbookData = JSON.parse(localStorage.getItem("pf_guestbook_v1") || "[]");
+    if (!Array.isArray(guestbookData)) throw new Error("방명록 데이터 형식이 올바르지 않습니다.");
+  } catch (error) {
+    console.error("방명록을 불러오지 못했습니다.", error);
+    showToast("방명록을 불러오지 못했습니다.");
+  }
+  function renderGuestbook() {
+    const list = document.querySelector("#guestbook-list");
+    list.replaceChildren(...guestbookData.map(entry => {
+      const item = document.createElement("li");
+      item.className = "guestbook-entry";
+      const heading = document.createElement("strong");
+      heading.innerHTML = escapeHtml(entry.author);
+      const date = document.createElement("span");
+      date.className = "guestbook-date";
+      date.innerHTML = escapeHtml(entry.date);
+      const content = document.createElement("p");
+      content.innerHTML = escapeHtml(entry.content);
+      item.append(heading, date, content);
+      return item;
+    }));
+  }
+  renderGuestbook();
+  document.querySelector("#guestbook-form").onsubmit = event => {
+    event.preventDefault();
+    const form = event.currentTarget, data = new FormData(form);
+    const author = String(data.get("author") || "").trim();
+    const content = String(data.get("content") || "").trim();
+    if (!author || !content) return showToast("작성자와 내용을 입력해 주세요.");
+    guestbookData.unshift({ author, content, date: new Date().toLocaleDateString("ko-KR") });
+    localStorage.setItem("pf_guestbook_v1", JSON.stringify(guestbookData));
+    renderGuestbook();
+    form.reset();
+  };
   document.querySelector("#copy-email").onclick = () => {
     const copyText = "kimhankyeol@example.com";
     const copy = navigator.clipboard
       ? navigator.clipboard.writeText(copyText)
       : Promise.reject(new Error("Clipboard API unavailable"));
     copy.then(() => {
-      toast.classList.add("show");
-      setTimeout(() => toast.classList.remove("show"), 2000);
+      showToast("복사되었습니다!");
     }).catch(() => {
       const textArea = document.createElement("textarea");
       textArea.value = copyText;
@@ -633,8 +1072,7 @@ toggle.onclick = () => {
       textArea.select();
       document.execCommand("copy");
       textArea.remove();
-      toast.classList.add("show");
-      setTimeout(() => toast.classList.remove("show"), 2000);
+      showToast("복사되었습니다!");
     });
   };
   </script>
