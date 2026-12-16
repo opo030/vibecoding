@@ -40,6 +40,11 @@
     .result-banner { margin-top: 18px; padding: 18px; border-radius: 16px; font-size: 1.35rem; font-weight: 800; text-align: center; }
     .roulette-result { border: 1px solid #a4f0d7b8; background: linear-gradient(135deg, #d5fff0bf, #b8f5deaa); color: #087c78; box-shadow: 0 8px 24px #24b99b24, inset 0 1px 0 #ffffffcc; backdrop-filter: blur(12px); }
     .ladder-result { border: 1px solid #8fe6ecc4; background: linear-gradient(135deg, #c8f8ffc2, #c5f8e6aa); color: #087c9d; box-shadow: 0 8px 24px #249bbc24, inset 0 1px 0 #ffffffcc; backdrop-filter: blur(12px); }
+    #draw-announcement { position: fixed; z-index: 10; inset: 0; display: grid; place-items: center; padding: 24px; pointer-events: none; }
+    .announcement-card { width: min(440px, 100%); padding: 28px 24px; border: 1px solid #ffffffeb; border-radius: 24px; background: linear-gradient(135deg, #e1ffffed, #c9ffe8ed); color: #087c78; text-align: center; box-shadow: 0 20px 70px #087c9d55, inset 0 1px 0 #ffffff; backdrop-filter: blur(18px) saturate(155%); }
+    .announcement-name { display: block; margin-bottom: 8px; color: #12687e; font-size: clamp(1.2rem, 5vw, 1.8rem); overflow-wrap: anywhere; }
+    .announcement-outcome { display: block; font-size: clamp(1.8rem, 8vw, 2.6rem); font-weight: 900; }
+    #draw-announcement.announcement-show .announcement-card { animation: announcementIn .32s cubic-bezier(.2,1.4,.4,1) both; }
     #status { min-height: 24px; color: #16738a; }
     #legend { display: grid; gap: 8px; margin-top: 18px; }
     .legend-item { display: flex; align-items: center; gap: 9px; color: #475569; }
@@ -70,6 +75,7 @@
     @keyframes bubbleRise { to { transform: translate(var(--bubble-drift), -260px) scale(.45); opacity: 0; } }
     @keyframes ladderReveal { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: translateY(0); } }
     @keyframes resultPop { 50% { transform: scale(1.035); } }
+    @keyframes announcementIn { from { opacity: 0; transform: scale(.78); } to { opacity: 1; transform: scale(1); } }
     @media (max-width: 750px) { body { padding: 18px 10px; } .panel { padding: 16px; border-radius: 20px; } .draw-layout { grid-template-columns: 1fr; gap: 14px; } .wheel-shell { width: min(100%, 520px); } #participants { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; } .ladder-player-picker { padding: 10px; } .ladder-player { flex: 1 1 calc(50% - 8px); } #ladder-show-all { width: 100%; } }
     @media (max-width: 420px) { body { padding: 14px 8px; } .panel { padding: 13px; } h1 { font-size: 1.55rem; } .intro { font-size: .92rem; } .setup { align-items: stretch; } .count-field { flex: 1 1 120px; width: auto; } .setup > button { width: 100%; } .tabs { gap: 6px; } .tab { padding: 11px 8px; font-size: .9rem; } .wheel-shell { width: min(100%, 360px); } .result-banner { padding: 14px; font-size: 1.1rem; } }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
@@ -125,6 +131,12 @@
       <div id="ladder-wrap" hidden></div>
       <div id="ladder-result" class="result-banner ladder-result" aria-live="polite" hidden></div>
     </section>
+    <div id="draw-announcement" role="status" aria-live="polite" aria-atomic="true" hidden>
+      <div class="announcement-card">
+        <span id="announcement-name" class="announcement-name"></span>
+        <strong id="announcement-outcome" class="announcement-outcome"></strong>
+      </div>
+    </div>
   </main>
   <script>
     const colors = ["#0ea5e9", "#10b981", "#38bdf8", "#34d399", "#0284c7", "#22c55e", "#67e8f9", "#14b8a6"];
@@ -145,13 +157,34 @@
     const ladderAllResults = document.querySelector("#ladder-all-results");
     const ladderWrap = document.querySelector("#ladder-wrap");
     const ladderResult = document.querySelector("#ladder-result");
+    const drawAnnouncement = document.querySelector("#draw-announcement");
+    const announcementName = document.querySelector("#announcement-name");
+    const announcementOutcome = document.querySelector("#announcement-outcome");
     let rotation = 0;
     let roulettePool = [];
     let rouletteWinners = [];
     let pendingWinner = null;
     let rouletteTarget = 0;
     let rouletteTimer;
+    let announcementTimer;
     let ladderAnimating = false;
+
+    function hideAnnouncement() {
+      clearTimeout(announcementTimer);
+      drawAnnouncement.hidden = true;
+      drawAnnouncement.classList.remove("announcement-show");
+    }
+
+    function showAnnouncement(name, outcome) {
+      clearTimeout(announcementTimer);
+      announcementName.textContent = name;
+      announcementOutcome.textContent = outcome === "당첨" ? "🎉 당첨!" : "다음 기회";
+      drawAnnouncement.hidden = false;
+      drawAnnouncement.classList.remove("announcement-show");
+      void drawAnnouncement.offsetWidth;
+      drawAnnouncement.classList.add("announcement-show");
+      announcementTimer = setTimeout(hideAnnouncement, 2200);
+    }
 
     function releaseBubbles(container, count) {
       for (let i = 0; i < count; i++) {
@@ -224,6 +257,7 @@
       requestAnimationFrame(() => { wheel.style.transition = ""; });
       result.textContent = "";
       result.hidden = true;
+      hideAnnouncement();
       status.textContent = "";
       roulettePanel.classList.remove("spinning");
       wheelShell.querySelectorAll(".aero-bubble").forEach(bubble => bubble.remove());
@@ -303,6 +337,7 @@
       roulettePool = roulettePool.slice(0, rouletteTarget);
       result.textContent = "";
       result.hidden = true;
+      hideAnnouncement();
       roulettePanel.classList.add("spinning");
       releaseBubbles(wheelShell, 14);
       status.textContent = `당첨자를 뽑고 있어요 (0/${draw.winnerCount})`;
@@ -315,6 +350,7 @@
     wheel.addEventListener("transitionend", event => {
       if (event.propertyName !== "transform" || !pendingWinner) return;
       rouletteWinners.push(pendingWinner.name);
+      showAnnouncement(pendingWinner.name, "당첨");
       pendingWinner = null;
       status.textContent = `당첨자를 뽑고 있어요 (${rouletteWinners.length}/${rouletteTarget})`;
       rouletteTimer = setTimeout(spinNext, 350);
@@ -334,6 +370,7 @@
       ladderAllResults.hidden = true;
       ladderResult.textContent = "";
       ladderResult.hidden = true;
+      hideAnnouncement();
       ladderWrap.hidden = false;
       ladderWrap.classList.remove("ladder-reveal");
       result.textContent = "";
@@ -518,6 +555,7 @@
           ladderResult.textContent = `${names[index]}의 결과: ${outcome === "당첨" ? "🎉 당첨!" : "다음 기회"}`;
           ladderResult.hidden = false;
           ladderResult.classList.add("result-pop");
+          showAnnouncement(names[index], outcome);
           ladderStatus.textContent = `${names[index]} 도착! 다른 이름도 선택해 보세요.`;
           ladderButton.disabled = false;
           makeInputsButton.disabled = false;
@@ -535,9 +573,10 @@
           return;
         }
         const startTime = performance.now();
-        const startScroll = Math.max(0, ladderWrap.getBoundingClientRect().top + window.scrollY - 32);
+        const startScroll = window.scrollY;
+        const ladderTop = Math.max(0, ladderWrap.getBoundingClientRect().top + window.scrollY - 32);
         const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-        const endScroll = Math.min(maxScroll, startScroll + height - window.innerHeight + 280);
+        const endScroll = Math.min(maxScroll, Math.max(startScroll, ladderTop + height - window.innerHeight + 280));
         const duration = 6000;
         const animate = now => {
           const progress = Math.min((now - startTime) / duration, 1);
