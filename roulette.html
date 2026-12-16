@@ -5,58 +5,73 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>친구들과 함께하는 제비뽑기 룰렛</title>
   <style>
-    :root { color-scheme: light; font-family: "Pretendard", "Noto Sans KR", sans-serif; color: #172554; background: #f3f6ff; }
+    :root { color-scheme: light; font-family: "Pretendard", "Noto Sans KR", sans-serif; color: #12435a; background: #dff7fb; }
     * { box-sizing: border-box; }
-    body { margin: 0; padding: 32px 16px; }
-    main { max-width: 1200px; margin: auto; }
-    h1 { margin: 0 0 8px; text-align: center; }
-    .intro { margin: 0 0 28px; color: #64748b; text-align: center; }
-    .panel { margin: 18px 0; padding: 24px; border: 1px solid #dbe4ff; border-radius: 20px; background: white; box-shadow: 0 10px 30px #1e3a8a0d; }
+    body { position: relative; isolation: isolate; min-height: 100vh; margin: 0; padding: 32px 16px; background: linear-gradient(180deg, #53c8f0 0%, #b5f2ee 48%, #e6ffcb 76%, #67dca0 100%); }
+    body::before { position: fixed; z-index: -1; inset: -2%; content: ""; pointer-events: none; background: radial-gradient(circle at 79% 17%, #fffbc9 0 3%, #fff8b655 3.4%, transparent 15%), radial-gradient(ellipse 180px 42px at 16% 24%, #ffffffb8 0 44%, transparent 47%), radial-gradient(ellipse 155px 38px at 21% 22%, #ffffff9c 0 42%, transparent 45%), radial-gradient(ellipse 230px 52px at 66% 32%, #ffffff7d 0 42%, transparent 45%), radial-gradient(ellipse 78% 38% at 4% 111%, #50cf91 0 51%, transparent 52%), radial-gradient(ellipse 68% 34% at 98% 109%, #20aa80 0 52%, transparent 53%), radial-gradient(ellipse 54% 26% at 51% 112%, #8ae5a6 0 52%, transparent 53%), linear-gradient(180deg, #39b9e8 0%, #a9ebed 50%, #eaffd3 100%); animation: skyBreeze 28s ease-in-out infinite alternate; }
+    body::after { position: fixed; z-index: -1; top: 9%; right: 7%; width: 145px; aspect-ratio: 1; border: 1px solid #ffffffd1; border-radius: 50%; content: ""; background: radial-gradient(circle at 32% 28%, #ffffffed, #a5f4e077 42%, #25a8df30 70%); box-shadow: inset 0 0 28px #ffffffc9, 0 12px 42px #187e9b55; animation: floatOrb 8s ease-in-out infinite; pointer-events: none; }
+    main { position: relative; max-width: 1200px; margin: auto; }
+    h1 { margin: 0 0 8px; color: #087c9d; text-align: center; text-shadow: 0 2px 0 #ffffffaa; }
+    .intro { margin: 0 0 28px; color: #397487; text-align: center; }
+    .panel { margin: 18px 0; padding: 24px; border: 1px solid #ffffffc9; border-radius: 24px; background: linear-gradient(135deg, #ddffff66, #c8f6f266 52%, #b9f4dc5c); box-shadow: 0 18px 42px #087c9d26, inset 0 1px 0 #ffffffc9, inset 0 -18px 30px #4ccab512; backdrop-filter: blur(13px) saturate(145%); }
     .setup { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
     label { display: grid; gap: 7px; font-weight: 700; }
-    input { width: 100%; padding: 11px 12px; border: 1px solid #cbd5e1; border-radius: 10px; font: inherit; }
+    input { width: 100%; padding: 11px 12px; border: 1px solid #78c8d4a6; border-radius: 12px; background: #e8ffff73; color: #12435a; font: inherit; box-shadow: inset 0 2px 8px #0e749019, 0 2px 8px #ffffff66; backdrop-filter: blur(8px); }
     .count-field { width: 150px; }
     [hidden] { display: none !important; }
     .tabs { display: flex; gap: 10px; margin: 22px 0 12px; }
-    .tab { flex: 1; background: #dbe4ff; color: #243b80; }
-    .tab[aria-selected="true"] { background: #3156d3; color: white; }
-    button { padding: 12px 18px; border: 0; border-radius: 11px; background: #3156d3; color: white; font: inherit; font-weight: 700; cursor: pointer; }
-    button:hover { background: #2443b2; }
+    .tab { flex: 1; border: 1px solid #ffffffc9; background: #b7f4f166; color: #12687e; backdrop-filter: blur(12px); }
+    .tab[aria-selected="true"] { background: linear-gradient(135deg, #32b9dc, #20b98b); color: white; box-shadow: 0 7px 18px #1499ae38, inset 0 1px 0 #ffffffa8; }
+    button { padding: 12px 18px; border: 1px solid #ffffffad; border-radius: 14px; background: linear-gradient(135deg, #20aeda, #20b98b); color: white; font: inherit; font-weight: 700; cursor: pointer; box-shadow: 0 7px 16px #1387a52e, inset 0 1px 0 #ffffffad; transition: transform .18s ease, box-shadow .18s ease, filter .18s ease; }
+    button:hover { transform: translateY(-2px); filter: brightness(1.05); box-shadow: 0 10px 22px #1387a545, inset 0 1px 0 #ffffffc9; }
     button:focus-visible, input:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
     button:disabled { cursor: wait; opacity: .65; }
     #participants { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 20px; }
     #participants label { grid-template-columns: 1fr; }
-    .draw-layout { display: grid; grid-template-columns: minmax(380px, 1.2fr) minmax(280px, .8fr); align-items: center; gap: 42px; }
-    .wheel-shell { position: relative; width: min(100%, 500px); margin: 12px auto; aspect-ratio: 1; }
-    .wheel { position: absolute; inset: 0; overflow: hidden; border: 8px solid white; border-radius: 50%; box-shadow: 0 8px 24px #17255430; transition: transform 5.4s cubic-bezier(.12,.75,.12,1); }
-    .wheel-number { position: absolute; top: 50%; left: 50%; color: white; font-size: clamp(12px, 2.8vw, 18px); font-weight: 800; text-shadow: 0 1px 3px #17255480; }
-    .pointer { position: absolute; z-index: 1; top: -8px; left: 50%; width: 0; height: 0; transform: translateX(-50%); border-right: 17px solid transparent; border-left: 17px solid transparent; border-top: 34px solid #172554; }
+    .draw-layout { display: grid; grid-template-columns: minmax(400px, 1.35fr) minmax(260px, .65fr); align-items: center; gap: 32px; }
+    .wheel-shell { position: relative; width: min(100%, 620px); margin: 12px auto; aspect-ratio: 1; }
+    .wheel-shell::before { position: absolute; inset: -14px; border: 2px solid #ffffffad; border-radius: 50%; content: ""; background: linear-gradient(135deg, #ffffff48, transparent 40%, #62dfbc30); box-shadow: 0 0 34px #2ac5d35c; pointer-events: none; }
+    .wheel { position: absolute; inset: 0; overflow: hidden; border: 9px solid #f5ffff; border-radius: 50%; box-shadow: 0 18px 44px #087c9d36, inset 0 0 24px #ffffff8c; transition: transform 5.4s cubic-bezier(.12,.75,.12,1); }
+    #roulette-panel.spinning .wheel-shell::before { animation: wheelAura 1.2s ease-in-out infinite alternate; }
+    .wheel-number { position: absolute; color: white; font-size: clamp(14px, 2.4vw, 22px); font-weight: 800; text-align: center; text-shadow: 0 1px 3px #17255480; transform: translate(-50%, -50%); }
+    .pointer { position: absolute; z-index: 1; top: -8px; left: 50%; width: 0; height: 0; transform: translateX(-50%); border-right: 18px solid transparent; border-left: 18px solid transparent; border-top: 36px solid #087c9d; filter: drop-shadow(0 3px 4px #07598555); }
     .draw-controls { text-align: center; }
-    #spin { width: 100%; margin-top: 12px; background: #e85d75; }
-    #spin:hover { background: #cf3e5a; }
+    #spin { width: 100%; margin-top: 12px; background: linear-gradient(135deg, #18a9d2, #13b981); }
     .result-banner { margin-top: 18px; padding: 18px; border-radius: 16px; font-size: 1.35rem; font-weight: 800; text-align: center; }
-    .roulette-result { border: 1px solid #fecdd3; background: #fff1f2; color: #be123c; }
-    .ladder-result { border: 1px solid #bfdbfe; background: #eff6ff; color: #1d4ed8; }
-    #status { min-height: 24px; color: #b42318; }
+    .roulette-result { border: 1px solid #a4f0d7b8; background: linear-gradient(135deg, #d5fff0bf, #b8f5deaa); color: #087c78; box-shadow: 0 8px 24px #24b99b24, inset 0 1px 0 #ffffffcc; backdrop-filter: blur(12px); }
+    .ladder-result { border: 1px solid #8fe6ecc4; background: linear-gradient(135deg, #c8f8ffc2, #c5f8e6aa); color: #087c9d; box-shadow: 0 8px 24px #249bbc24, inset 0 1px 0 #ffffffcc; backdrop-filter: blur(12px); }
+    #status { min-height: 24px; color: #16738a; }
     #legend { display: grid; gap: 8px; margin-top: 18px; }
     .legend-item { display: flex; align-items: center; gap: 9px; color: #475569; }
     .swatch { width: 13px; height: 13px; border-radius: 50%; }
     #ladder-wrap { overflow-x: auto; padding: 8px 0; }
     #ladder-wrap svg { display: block; max-width: none; margin: auto; }
-    .ladder-player-picker { position: sticky; top: 0; z-index: 2; padding: 12px; border-radius: 12px; background: #fff; box-shadow: 0 4px 16px #17255418; }
+    .ladder-player-picker { position: sticky; top: 0; z-index: 2; padding: 12px; border: 1px solid #ffffffc9; border-radius: 16px; background: #c9ffff8a; box-shadow: 0 8px 24px #1387a522, inset 0 1px 0 #ffffffd4; backdrop-filter: blur(14px) saturate(150%); }
     #ladder-players { display: flex; flex-wrap: wrap; gap: 8px; }
-    .ladder-player { padding: 9px 13px; border: 1px solid #cbd5e1; background: #f8fafc; color: #172554; }
-    .ladder-player[aria-pressed="true"] { border-color: #3156d3; background: #dbeafe; color: #1d4ed8; }
-    .ladder-path { fill: none; stroke: #94a3b8; stroke-width: 3; }
-    .ladder-path.winner { stroke: #e85d75; stroke-width: 5; }
-    .ladder-path.active { stroke: #168aad; stroke-width: 6; }
-    .ladder-path.active.winner { stroke: #e85d75; }
-    .ladder-runner { fill: #ffd166; stroke: white; stroke-width: 4; filter: drop-shadow(0 2px 4px #17255480); }
-    .ladder-label { fill: #172554; font: 700 16px sans-serif; text-anchor: middle; }
-    .ladder-prize { font: 700 15px sans-serif; text-anchor: middle; }
+    .ladder-player { padding: 9px 13px; border: 1px solid #a9dce2; background: linear-gradient(135deg, #ffffff, #e7faff); color: #16738a; }
+    .ladder-player[aria-pressed="true"] { border-color: #25b98b; background: linear-gradient(135deg, #dffaff, #dcffef); color: #087c78; }
+    #ladder-show-all { margin-top: 10px; background: linear-gradient(135deg, #22a8cd, #19ad7b); }
+    #ladder-all-results { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 12px; }
+    .ladder-summary-item { padding: 10px; border: 1px solid #b6e8dfaa; border-radius: 12px; background: linear-gradient(135deg, #dfffff9e, #d5ffe8a6); color: #087c78; font-weight: 700; backdrop-filter: blur(9px); }
+    .ladder-path { fill: none; stroke: #70aeb8; stroke-width: 3; }
+    .ladder-path.winner { stroke: #24b98b; stroke-width: 5; }
+    .ladder-path.active { stroke: #10a8d0; stroke-width: 6; filter: drop-shadow(0 0 5px #38d8d0); }
+    .ladder-path.active.winner { stroke: #20c27a; }
+    .ladder-runner { fill: #d7ff70; stroke: white; stroke-width: 4; filter: drop-shadow(0 0 8px #15b9cc); }
+    .ladder-label { fill: #12687e; font: 700 16px sans-serif; text-anchor: middle; }
+    .ladder-prize { fill: #128c7c; font: 700 15px sans-serif; text-anchor: middle; }
     #ladder-result { margin-top: 16px; }
-    @media (max-width: 750px) { body { padding: 22px 12px; } .panel { padding: 18px; } .draw-layout { grid-template-columns: 1fr; gap: 12px; } .wheel-shell { width: min(88vw, 420px); } }
-    @media (prefers-reduced-motion: reduce) { .wheel { transition-duration: .01ms; } }
+    .aero-bubble { position: absolute; z-index: 4; bottom: 8%; left: var(--bubble-x); width: var(--bubble-size); aspect-ratio: 1; border: 1px solid #ffffffdb; border-radius: 50%; background: radial-gradient(circle at 30% 25%, #ffffffed, #8ff3f280 38%, #27b4e533 75%); box-shadow: inset -4px -6px 12px #1387a522, 0 0 14px #4bd4d277; pointer-events: none; animation: bubbleRise 3.2s ease-out forwards; }
+    .ladder-reveal { animation: ladderReveal .65s ease-out both; }
+    .result-pop { animation: resultPop .55s cubic-bezier(.2,1.4,.4,1) both; }
+    @keyframes floatOrb { 50% { transform: translate(-14px, 18px) scale(1.06); } }
+    @keyframes skyBreeze { to { transform: translateX(1.2%) scale(1.035); } }
+    @keyframes wheelAura { to { box-shadow: 0 0 54px #22c5a799, inset 0 0 22px #ffffffaa; transform: scale(1.025); } }
+    @keyframes bubbleRise { to { transform: translate(var(--bubble-drift), -260px) scale(.45); opacity: 0; } }
+    @keyframes ladderReveal { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes resultPop { 50% { transform: scale(1.035); } }
+    @media (max-width: 750px) { body { padding: 22px 12px; } .panel { padding: 18px; } .draw-layout { grid-template-columns: 1fr; gap: 12px; } .wheel-shell { width: min(92vw, 520px); } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
   </style>
 </head>
 <body>
@@ -103,17 +118,21 @@
       <div id="ladder-picker" class="ladder-player-picker" hidden>
         <p>결과를 확인할 참가자 이름을 선택하세요.</p>
         <div id="ladder-players"></div>
+        <button id="ladder-show-all" type="button" aria-expanded="false" hidden>사다리 타기 결과 한 번에 보기</button>
+        <div id="ladder-all-results" hidden></div>
       </div>
       <div id="ladder-wrap" hidden></div>
       <div id="ladder-result" class="result-banner ladder-result" aria-live="polite" hidden></div>
     </section>
   </main>
   <script>
-    const colors = ["#3156d3", "#e85d75", "#f4a62a", "#22a68a", "#8657c8", "#168aad", "#e07132", "#5b8c3a"];
+    const colors = ["#0ea5e9", "#10b981", "#38bdf8", "#34d399", "#0284c7", "#22c55e", "#67e8f9", "#14b8a6"];
     const countInput = document.querySelector("#count");
     const winnerCountInput = document.querySelector("#winner-count");
     const participants = document.querySelector("#participants");
     const wheel = document.querySelector("#wheel");
+    const wheelShell = document.querySelector(".wheel-shell");
+    const roulettePanel = document.querySelector("#roulette-panel");
     const legend = document.querySelector("#legend");
     const spinButton = document.querySelector("#spin");
     const result = document.querySelector("#result");
@@ -121,6 +140,8 @@
     const setupStatus = document.querySelector("#setup-status");
     const ladderPicker = document.querySelector("#ladder-picker");
     const ladderPlayers = document.querySelector("#ladder-players");
+    const ladderShowAll = document.querySelector("#ladder-show-all");
+    const ladderAllResults = document.querySelector("#ladder-all-results");
     const ladderWrap = document.querySelector("#ladder-wrap");
     const ladderResult = document.querySelector("#ladder-result");
     let rotation = 0;
@@ -130,6 +151,19 @@
     let rouletteTarget = 0;
     let rouletteTimer;
     let ladderAnimating = false;
+
+    function releaseBubbles(container, count) {
+      for (let i = 0; i < count; i++) {
+        const bubble = document.createElement("span");
+        bubble.className = "aero-bubble";
+        bubble.style.setProperty("--bubble-x", `${8 + (i * 17) % 84}%`);
+        bubble.style.setProperty("--bubble-size", `${9 + (i * 7) % 16}px`);
+        bubble.style.setProperty("--bubble-drift", `${(i % 2 ? 1 : -1) * (18 + (i * 11) % 45)}px`);
+        bubble.style.animationDelay = `${(i % 5) * 0.1}s`;
+        container.append(bubble);
+        bubble.addEventListener("animationend", () => bubble.remove(), { once: true });
+      }
+    }
 
     function renderParticipants() {
       const count = Number(countInput.value);
@@ -163,7 +197,9 @@
         number.className = "wheel-number";
         number.textContent = String(i + 1);
         const angle = (i + 0.5) * slice;
-        number.style.transform = `rotate(${angle}deg) translateY(-${Math.min(115, 32 + count * 4)}px) rotate(${-angle}deg)`;
+        const radians = (angle - 90) * Math.PI / 180;
+        number.style.left = `${50 + Math.cos(radians) * 34}%`;
+        number.style.top = `${50 + Math.sin(radians) * 34}%`;
         wheel.append(number);
         const item = document.createElement("div");
         item.className = "legend-item";
@@ -188,11 +224,17 @@
       result.textContent = "";
       result.hidden = true;
       status.textContent = "";
+      roulettePanel.classList.remove("spinning");
+      wheelShell.querySelectorAll(".aero-bubble").forEach(bubble => bubble.remove());
       spinButton.disabled = false;
       ladderWrap.replaceChildren();
       ladderWrap.hidden = true;
       ladderPicker.hidden = true;
       ladderPlayers.replaceChildren();
+      ladderShowAll.hidden = true;
+      ladderShowAll.setAttribute("aria-expanded", "false");
+      ladderAllResults.replaceChildren();
+      ladderAllResults.hidden = true;
       ladderResult.textContent = "";
       ladderResult.hidden = true;
       document.querySelector("#ladder-status").textContent = "";
@@ -220,6 +262,7 @@
         result.textContent = `🎉 당첨: ${rouletteWinners.join(", ")}`;
         result.hidden = false;
         status.textContent = "";
+        roulettePanel.classList.remove("spinning");
         spinButton.disabled = false;
         document.querySelectorAll(".tab").forEach(tab => { tab.disabled = false; });
         document.querySelector("#make-inputs").disabled = false;
@@ -227,6 +270,7 @@
       }
       const poolIndex = Math.floor(Math.random() * roulettePool.length);
       pendingWinner = roulettePool.splice(poolIndex, 1)[0];
+      releaseBubbles(wheelShell, 7);
       const slice = 360 / participants.querySelectorAll("input").length;
       const winnerIndex = pendingWinner.index;
       rotation += 6 * 360 + (360 - (winnerIndex + 0.5) * slice - rotation % 360 + 360) % 360;
@@ -241,6 +285,10 @@
       ladderWrap.hidden = true;
       ladderPicker.hidden = true;
       ladderPlayers.replaceChildren();
+      ladderShowAll.hidden = true;
+      ladderShowAll.setAttribute("aria-expanded", "false");
+      ladderAllResults.replaceChildren();
+      ladderAllResults.hidden = true;
       ladderResult.textContent = "";
       ladderResult.hidden = true;
       document.querySelector("#ladder-status").textContent = "";
@@ -254,6 +302,8 @@
       roulettePool = roulettePool.slice(0, rouletteTarget);
       result.textContent = "";
       result.hidden = true;
+      roulettePanel.classList.add("spinning");
+      releaseBubbles(wheelShell, 14);
       status.textContent = `당첨자를 뽑고 있어요 (0/${draw.winnerCount})`;
       spinButton.disabled = true;
       document.querySelectorAll(".tab").forEach(tab => { tab.disabled = true; });
@@ -277,9 +327,14 @@
       ladderWrap.replaceChildren();
       ladderPlayers.replaceChildren();
       ladderPicker.hidden = true;
+      ladderShowAll.hidden = true;
+      ladderShowAll.setAttribute("aria-expanded", "false");
+      ladderAllResults.replaceChildren();
+      ladderAllResults.hidden = true;
       ladderResult.textContent = "";
       ladderResult.hidden = true;
       ladderWrap.hidden = false;
+      ladderWrap.classList.remove("ladder-reveal");
       result.textContent = "";
       result.hidden = true;
       status.textContent = "";
@@ -309,7 +364,7 @@
         return element;
       };
       for (let lane = 0; lane < names.length; lane++) {
-        add("line", { x1: x(lane), y1: top, x2: x(lane), y2: bottom, stroke: "#64748b", "stroke-width": 3 });
+        add("line", { x1: x(lane), y1: top, x2: x(lane), y2: bottom, stroke: "#3d9aa8", "stroke-width": 3 });
         add("text", { x: x(lane), y: 38, class: "ladder-label" }, names[lane]);
       }
       const rows = Array.from({ length: 48 }, () => {
@@ -325,7 +380,7 @@
       });
       rows.forEach((rungs, row) => {
         const y = top + (row + 1) * (bottom - top) / (rows.length + 1);
-        rungs.forEach(lane => add("line", { x1: x(lane), y1: y, x2: x(lane + 1), y2: y, stroke: "#64748b", "stroke-width": 3 }));
+        rungs.forEach(lane => add("line", { x1: x(lane), y1: y, x2: x(lane + 1), y2: y, stroke: "#3d9aa8", "stroke-width": 3 }));
       });
       const outcomes = Array(names.length).fill("다음 기회");
       const slots = names.map((_, index) => index);
@@ -356,8 +411,9 @@
         return path;
       });
       const prizeLabels = outcomes.map((_, lane) =>
-        add("text", { x: x(lane), y: 1940, class: "ladder-prize", fill: "#64748b" }, "?"));
+        add("text", { x: x(lane), y: 1940, class: "ladder-prize", fill: "#397d8a" }, "?"));
       ladderWrap.append(svg);
+      requestAnimationFrame(() => ladderWrap.classList.add("ladder-reveal"));
       const runner = add("circle", { class: "ladder-runner", r: 12, "aria-hidden": "true" });
       const lengths = pathElements.map(path => path.getTotalLength());
       pathElements.forEach((path, index) => {
@@ -377,6 +433,33 @@
         ladderPlayers.append(button);
         return button;
       });
+      const revealedDestinations = new Set();
+      ladderShowAll.hidden = false;
+      ladderShowAll.textContent = "사다리 타기 결과 한 번에 보기";
+      ladderShowAll.onclick = () => {
+        const showResults = ladderAllResults.hidden;
+        if (showResults) {
+          ladderAllResults.replaceChildren();
+          names.forEach((name, index) => {
+            const outcome = outcomes[ends[index]];
+            prizeLabels[ends[index]].textContent = outcome;
+            prizeLabels[ends[index]].setAttribute("fill", outcome === "당첨" ? "#19a968" : "#397d8a");
+            const item = document.createElement("div");
+            item.className = "ladder-summary-item";
+            item.textContent = `${name} · ${outcome}`;
+            ladderAllResults.append(item);
+          });
+        } else {
+          prizeLabels.forEach((label, lane) => {
+            const outcome = revealedDestinations.has(lane) ? outcomes[lane] : "?";
+            label.textContent = outcome;
+            label.setAttribute("fill", outcome === "당첨" ? "#e85d75" : "#64748b");
+          });
+        }
+        ladderAllResults.hidden = !showResults;
+        ladderShowAll.textContent = showResults ? "결과 목록 숨기기" : "사다리 타기 결과 한 번에 보기";
+        ladderShowAll.setAttribute("aria-expanded", String(showResults));
+      };
 
       function selectLadderPlayer(index) {
         if (ladderAnimating) return;
@@ -384,8 +467,11 @@
         ladderResult.hidden = true;
         ladderResult.textContent = "";
         ladderStatus.textContent = `${names[index]}의 사다리를 따라가고 있어요...`;
+        ladderResult.classList.remove("result-pop");
+        releaseBubbles(ladderPicker, 10);
         ladderButton.disabled = true;
         makeInputsButton.disabled = true;
+        ladderShowAll.disabled = true;
         tabs.forEach(tab => { tab.disabled = true; });
         playerButtons.forEach((button, playerIndex) => {
           button.disabled = true;
@@ -407,13 +493,16 @@
           runner.setAttribute("cx", String(endPoint.x));
           runner.setAttribute("cy", String(endPoint.y));
           const outcome = outcomes[ends[index]];
+          revealedDestinations.add(ends[index]);
           prizeLabels[ends[index]].textContent = outcome;
-          prizeLabels[ends[index]].setAttribute("fill", outcome === "당첨" ? "#e85d75" : "#64748b");
+          prizeLabels[ends[index]].setAttribute("fill", outcome === "당첨" ? "#19a968" : "#397d8a");
           ladderResult.textContent = `${names[index]}의 결과: ${outcome === "당첨" ? "🎉 당첨!" : "다음 기회"}`;
           ladderResult.hidden = false;
+          ladderResult.classList.add("result-pop");
           ladderStatus.textContent = `${names[index]} 도착! 다른 이름도 선택해 보세요.`;
           ladderButton.disabled = false;
           makeInputsButton.disabled = false;
+          ladderShowAll.disabled = false;
           tabs.forEach(tab => { tab.disabled = false; });
           playerButtons.forEach(button => { button.disabled = false; });
           ladderAnimating = false;
