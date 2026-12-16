@@ -70,7 +70,8 @@
     @keyframes bubbleRise { to { transform: translate(var(--bubble-drift), -260px) scale(.45); opacity: 0; } }
     @keyframes ladderReveal { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: translateY(0); } }
     @keyframes resultPop { 50% { transform: scale(1.035); } }
-    @media (max-width: 750px) { body { padding: 22px 12px; } .panel { padding: 18px; } .draw-layout { grid-template-columns: 1fr; gap: 12px; } .wheel-shell { width: min(92vw, 520px); } }
+    @media (max-width: 750px) { body { padding: 18px 10px; } .panel { padding: 16px; border-radius: 20px; } .draw-layout { grid-template-columns: 1fr; gap: 14px; } .wheel-shell { width: min(100%, 520px); } #participants { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; } .ladder-player-picker { padding: 10px; } .ladder-player { flex: 1 1 calc(50% - 8px); } #ladder-show-all { width: 100%; } }
+    @media (max-width: 420px) { body { padding: 14px 8px; } .panel { padding: 13px; } h1 { font-size: 1.55rem; } .intro { font-size: .92rem; } .setup { align-items: stretch; } .count-field { flex: 1 1 120px; width: auto; } .setup > button { width: 100%; } .tabs { gap: 6px; } .tab { padding: 11px 8px; font-size: .9rem; } .wheel-shell { width: min(100%, 360px); } .result-banner { padding: 14px; font-size: 1.1rem; } }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
   </style>
 </head>
@@ -343,7 +344,10 @@
       const tabs = [...document.querySelectorAll(".tab")];
       const ladderStatus = document.querySelector("#ladder-status");
       ladderStatus.textContent = "사다리가 준비됐어요. 이름을 눌러 결과를 확인하세요.";
-      const width = Math.max(700, 120 + (names.length - 1) * 68);
+      const availableWidth = ladderWrap.clientWidth || window.innerWidth;
+      const width = availableWidth < 750
+        ? Math.max(availableWidth, 96 + (names.length - 1) * 32)
+        : Math.max(700, 120 + (names.length - 1) * 68);
       const height = 2000;
       const left = 48;
       const step = (width - 96) / (names.length - 1);
@@ -363,10 +367,13 @@
         svg.append(element);
         return element;
       };
-      for (let lane = 0; lane < names.length; lane++) {
+      const nameLabels = names.map((name, lane) => {
         add("line", { x1: x(lane), y1: top, x2: x(lane), y2: bottom, stroke: "#3d9aa8", "stroke-width": 3 });
-        add("text", { x: x(lane), y: 38, class: "ladder-label" }, names[lane]);
-      }
+        const label = add("text", { x: x(lane), y: 38, class: "ladder-label" }, name);
+        if (names.length > 14) label.style.fontSize = "10px";
+        else if (names.length > 9) label.style.fontSize = "12px";
+        return label;
+      });
       const rows = Array.from({ length: 48 }, () => {
         const rungs = [];
         for (let lane = 0; lane < names.length - 1; lane++) {
@@ -466,6 +473,14 @@
         ladderAnimating = true;
         ladderResult.hidden = true;
         ladderResult.textContent = "";
+        ladderAllResults.hidden = true;
+        ladderShowAll.textContent = "사다리 타기 결과 한 번에 보기";
+        ladderShowAll.setAttribute("aria-expanded", "false");
+        prizeLabels.forEach((label, lane) => {
+          const outcome = revealedDestinations.has(lane) ? outcomes[lane] : "?";
+          label.textContent = outcome;
+          label.setAttribute("fill", outcome === "당첨" ? "#19a968" : "#397d8a");
+        });
         ladderStatus.textContent = `${names[index]}의 사다리를 따라가고 있어요...`;
         ladderResult.classList.remove("result-pop");
         releaseBubbles(ladderPicker, 10);
@@ -475,7 +490,11 @@
         tabs.forEach(tab => { tab.disabled = true; });
         playerButtons.forEach((button, playerIndex) => {
           button.disabled = true;
+          button.hidden = playerIndex !== index;
           button.setAttribute("aria-pressed", String(playerIndex === index));
+        });
+        nameLabels.forEach((label, labelIndex) => {
+          label.style.visibility = labelIndex === index ? "visible" : "hidden";
         });
         pathElements.forEach((path, pathIndex) => {
           path.style.strokeDashoffset = String(lengths[pathIndex]);
@@ -504,7 +523,11 @@
           makeInputsButton.disabled = false;
           ladderShowAll.disabled = false;
           tabs.forEach(tab => { tab.disabled = false; });
-          playerButtons.forEach(button => { button.disabled = false; });
+          playerButtons.forEach(button => {
+            button.disabled = false;
+            button.hidden = false;
+          });
+          nameLabels.forEach(label => { label.style.visibility = "visible"; });
           ladderAnimating = false;
         };
         if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
