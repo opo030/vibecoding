@@ -8,13 +8,16 @@
     :root { color-scheme: light; font-family: "Pretendard", "Noto Sans KR", sans-serif; color: #12435a; background: #dff7fb; }
     * { box-sizing: border-box; }
     body { position: relative; isolation: isolate; min-height: 100vh; margin: 0; padding: 32px 16px; background: linear-gradient(180deg, #53c8f0 0%, #b5f2ee 48%, #e6ffcb 76%, #67dca0 100%); }
-    body::before { position: fixed; z-index: -1; inset: -2%; content: ""; pointer-events: none; background: radial-gradient(circle at 79% 17%, #fffbc9 0 3%, #fff8b655 3.4%, transparent 15%), radial-gradient(ellipse 180px 42px at 16% 24%, #ffffffb8 0 44%, transparent 47%), radial-gradient(ellipse 155px 38px at 21% 22%, #ffffff9c 0 42%, transparent 45%), radial-gradient(ellipse 230px 52px at 66% 32%, #ffffff7d 0 42%, transparent 45%), radial-gradient(ellipse 78% 38% at 4% 111%, #50cf91 0 51%, transparent 52%), radial-gradient(ellipse 68% 34% at 98% 109%, #20aa80 0 52%, transparent 53%), radial-gradient(ellipse 54% 26% at 51% 112%, #8ae5a6 0 52%, transparent 53%), linear-gradient(180deg, #39b9e8 0%, #a9ebed 50%, #eaffd3 100%); animation: skyBreeze 28s ease-in-out infinite alternate; }
-    body::after { position: fixed; z-index: -1; top: 9%; right: 7%; width: 145px; aspect-ratio: 1; border: 1px solid #ffffffd1; border-radius: 50%; content: ""; background: radial-gradient(circle at 32% 28%, #ffffffed, #a5f4e077 42%, #25a8df30 70%); box-shadow: inset 0 0 28px #ffffffc9, 0 12px 42px #187e9b55; animation: floatOrb 8s ease-in-out infinite; pointer-events: none; }
+    body::before { position: fixed; z-index: -1; inset: -2%; content: ""; pointer-events: none; background: radial-gradient(circle at 79% 17%, #fffbc9 0 3%, #fff8b655 3.4%, transparent 15%), radial-gradient(ellipse 180px 42px at 16% 24%, #ffffffb8 0 44%, transparent 47%), radial-gradient(ellipse 155px 38px at 21% 22%, #ffffff9c 0 42%, transparent 45%), radial-gradient(ellipse 230px 52px at 66% 32%, #ffffff7d 0 42%, transparent 45%), radial-gradient(ellipse 78% 38% at 4% 111%, #50cf91 0 51%, transparent 52%), radial-gradient(ellipse 68% 34% at 98% 109%, #20aa80 0 52%, transparent 53%), radial-gradient(ellipse 54% 26% at 51% 112%, #8ae5a6 0 52%, transparent 53%), linear-gradient(180deg, #39b9e8 0%, #a9ebed 50%, #eaffd3 100%); }
+    body::after { position: fixed; z-index: -1; top: 9%; right: 7%; width: 145px; aspect-ratio: 1; border: 1px solid #ffffffd1; border-radius: 50%; content: ""; background: radial-gradient(circle at 32% 28%, #ffffffed, #a5f4e077 42%, #25a8df30 70%); box-shadow: inset 0 0 28px #ffffffc9, 0 12px 42px #187e9b55; pointer-events: none; }
     main { position: relative; max-width: 1200px; margin: auto; }
     h1 { margin: 0 0 8px; color: #087c9d; text-align: center; text-shadow: 0 2px 0 #ffffffaa; }
     .intro { margin: 0 0 28px; color: #397487; text-align: center; }
     .panel { margin: 18px 0; padding: 24px; border: 1px solid #ffffffc9; border-radius: 24px; background: linear-gradient(135deg, #ddffff66, #c8f6f266 52%, #b9f4dc5c); box-shadow: 0 18px 42px #087c9d26, inset 0 1px 0 #ffffffc9, inset 0 -18px 30px #4ccab512; backdrop-filter: blur(13px) saturate(145%); }
     .setup { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+    .sound-controls { display: flex; justify-content: flex-end; margin-top: 12px; }
+    #sound-toggle { background: linear-gradient(135deg, #13a5bb, #168a9d); }
+    #sound-toggle[aria-pressed="false"] { background: linear-gradient(135deg, #78909c, #607d8b); }
     label { display: grid; gap: 7px; font-weight: 700; }
     input { width: 100%; padding: 11px 12px; border: 1px solid #78c8d4a6; border-radius: 12px; background: #e8ffff73; color: #12435a; font: inherit; box-shadow: inset 0 2px 8px #0e749019, 0 2px 8px #ffffff66; backdrop-filter: blur(8px); }
     .count-field { width: 150px; }
@@ -62,6 +65,17 @@
     #ladder-show-all { margin-top: 10px; background: linear-gradient(135deg, #22a8cd, #19ad7b); }
     #ladder-all-results { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 12px; }
     .ladder-summary-item { padding: 10px; border: 1px solid #b6e8dfaa; border-radius: 12px; background: linear-gradient(135deg, #dfffff9e, #d5ffe8a6); color: #087c78; font-weight: 700; backdrop-filter: blur(9px); }
+    #pinball-board-wrap { overflow-x: auto; margin-top: 16px; padding: 8px; border: 1px solid #ffffffc9; border-radius: 20px; background: #d3ffff60; box-shadow: inset 0 2px 12px #087c9d14; }
+    #pinball-board { display: block; max-width: none; margin: auto; border: 1px solid #ffffffc9; border-radius: 16px; box-shadow: 0 12px 30px #07598530; }
+    .pinball-peg { fill: #d8ffff; stroke: #70ebea; stroke-width: 2; filter: drop-shadow(0 0 5px #53e7e5); }
+    .pinball-peg.hit { fill: #ffffff; stroke: #b7ff7a; stroke-width: 4; filter: drop-shadow(0 0 10px #d7ff70); }
+    .pinball-trail { fill: none; stroke: #a7fff1; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; opacity: .7; filter: drop-shadow(0 0 5px #35d4d0); }
+    .pinball-ball { fill: #f3ffff; stroke: #32e5d0; stroke-width: 3; filter: drop-shadow(0 0 8px #fff); }
+    .pinball-ball-tag { fill: #064e63; font: 900 7px sans-serif; text-anchor: middle; pointer-events: none; }
+    .pinball-slot { fill: #d8ffffb8; stroke: #ffffff; stroke-width: 2; }
+    .pinball-slot.winner { fill: #a8ffc6; stroke: #1ab984; stroke-width: 4; }
+    .pinball-slot-label { fill: #12687e; font: 700 12px sans-serif; text-anchor: middle; }
+    #pinball-result { border-color: #8fe6ecc4; background: linear-gradient(135deg, #c8f8ffc2, #c5f8e6aa); color: #087c9d; }
     .ladder-path { fill: none; stroke: #70aeb8; stroke-width: 3; }
     .ladder-path.winner { stroke: #24b98b; stroke-width: 5; }
     .ladder-path.active { stroke: #10a8d0; stroke-width: 6; filter: drop-shadow(0 0 5px #38d8d0); }
@@ -73,8 +87,6 @@
     .aero-bubble { position: absolute; z-index: 4; bottom: 8%; left: var(--bubble-x); width: var(--bubble-size); aspect-ratio: 1; border: 1px solid #ffffffdb; border-radius: 50%; background: radial-gradient(circle at 30% 25%, #ffffffed, #8ff3f280 38%, #27b4e533 75%); box-shadow: inset -4px -6px 12px #1387a522, 0 0 14px #4bd4d277; pointer-events: none; animation: bubbleRise 3.2s ease-out forwards; }
     .ladder-reveal { animation: ladderReveal .65s ease-out both; }
     .result-pop { animation: resultPop .55s cubic-bezier(.2,1.4,.4,1) both; }
-    @keyframes floatOrb { 50% { transform: translate(-14px, 18px) scale(1.06); } }
-    @keyframes skyBreeze { to { transform: translateX(1.2%) scale(1.035); } }
     @keyframes wheelAura { to { box-shadow: 0 0 54px #22c5a799, inset 0 0 22px #ffffffaa; transform: scale(1.025); } }
     @keyframes pinHit { 50% { transform: translate(-50%, -50%) scale(1.55); filter: brightness(1.35); } }
     @keyframes pointerHit { 35% { transform: translateX(-50%) rotate(10deg); } }
@@ -83,14 +95,14 @@
     @keyframes resultPop { 50% { transform: scale(1.035); } }
     @keyframes announcementIn { from { opacity: 0; transform: scale(.78); } to { opacity: 1; transform: scale(1); } }
     @media (max-width: 750px) { body { padding: 18px 10px; } .panel { padding: 16px; border-radius: 20px; } .draw-layout { grid-template-columns: 1fr; gap: 14px; } .wheel-shell { width: min(100%, 520px); } #participants { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; } .ladder-player-picker { padding: 10px; } .ladder-player { flex: 1 1 calc(50% - 8px); } #ladder-show-all { width: 100%; } }
-    @media (max-width: 420px) { body { padding: 14px 8px; } .panel { padding: 13px; } h1 { font-size: 1.55rem; } .intro { font-size: .92rem; } .setup { align-items: stretch; } .count-field { flex: 1 1 120px; width: auto; } .setup > button { width: 100%; } .tabs { gap: 6px; } .tab { padding: 11px 8px; font-size: .9rem; } .wheel-shell { width: min(100%, 360px); } .result-banner { padding: 14px; font-size: 1.1rem; } }
+    @media (max-width: 420px) { body { padding: 14px 8px; } .panel { padding: 13px; } h1 { font-size: 1.55rem; } .intro { font-size: .92rem; } .setup { align-items: stretch; } .count-field { flex: 1 1 120px; width: auto; } .setup > button { width: 100%; } .sound-controls { justify-content: center; } .tabs { gap: 6px; } .tab { padding: 11px 5px; font-size: .82rem; } .wheel-shell { width: min(100%, 360px); } .result-banner { padding: 14px; font-size: 1.1rem; } }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
   </style>
 </head>
 <body>
   <main>
     <h1>🎡 제비뽑기 룰렛</h1>
-    <p class="intro">참가자 이름은 선택사항이에요. 비워 두면 기본 이름으로 룰렛이나 사다리를 진행합니다!</p>
+    <p class="intro">참가자 이름은 선택사항이에요. 비워 두면 기본 이름으로 룰렛, 사다리, 핀볼을 진행합니다!</p>
     <section class="panel" aria-labelledby="setup-title">
       <h2 id="setup-title">참가자 설정</h2>
       <div class="setup">
@@ -105,9 +117,13 @@
       <div id="participants"></div>
       <div id="setup-status" role="status" aria-live="polite"></div>
     </section>
+    <div class="sound-controls">
+      <button id="sound-toggle" type="button" aria-pressed="true">🔊 효과음 켜짐</button>
+    </div>
     <div class="tabs" role="tablist" aria-label="제비뽑기 방식">
       <button id="roulette-tab" class="tab" type="button" role="tab" aria-selected="true" aria-controls="roulette-panel">🎡 룰렛</button>
       <button id="ladder-tab" class="tab" type="button" role="tab" aria-selected="false" aria-controls="ladder-panel">🪜 사다리타기</button>
+      <button id="pinball-tab" class="tab" type="button" role="tab" aria-selected="false" aria-controls="pinball-panel">🎮 핀볼</button>
     </div>
     <section id="roulette-panel" class="panel draw-layout" role="tabpanel" aria-labelledby="roulette-tab">
       <div class="wheel-shell">
@@ -139,6 +155,14 @@
       <div id="ladder-wrap" hidden></div>
       <div id="ladder-result" class="result-banner ladder-result" aria-live="polite" hidden></div>
     </section>
+    <section id="pinball-panel" class="panel" role="tabpanel" aria-labelledby="pinball-tab" hidden>
+      <h2>핀볼 제비뽑기</h2>
+      <p>참가자마다 공 하나씩 출발합니다. 지그재그 핀을 지나 먼저 도착한 순서대로 당첨돼요.</p>
+      <button id="pinball-start" type="button">🎮 핀볼 시작!</button>
+      <div id="pinball-status" role="status" aria-live="polite"></div>
+      <div id="pinball-board-wrap" hidden></div>
+      <div id="pinball-result" class="result-banner" aria-live="polite" hidden></div>
+    </section>
     <div id="draw-announcement" role="status" aria-live="polite" aria-atomic="true" hidden>
       <div class="announcement-card">
         <span id="announcement-name" class="announcement-name"></span>
@@ -167,6 +191,12 @@
     const ladderAllResults = document.querySelector("#ladder-all-results");
     const ladderWrap = document.querySelector("#ladder-wrap");
     const ladderResult = document.querySelector("#ladder-result");
+    const pinballPanel = document.querySelector("#pinball-panel");
+    const pinballStart = document.querySelector("#pinball-start");
+    const soundToggle = document.querySelector("#sound-toggle");
+    const pinballStatus = document.querySelector("#pinball-status");
+    const pinballBoardWrap = document.querySelector("#pinball-board-wrap");
+    const pinballResult = document.querySelector("#pinball-result");
     const drawAnnouncement = document.querySelector("#draw-announcement");
     const announcementName = document.querySelector("#announcement-name");
     const announcementOutcome = document.querySelector("#announcement-outcome");
@@ -180,6 +210,17 @@
     let pinElements = [];
     let announcementTimer;
     let ladderAnimating = false;
+    let pinballAnimating = false;
+    let pinballFrame = 0;
+    let pinballRunId = 0;
+    let pinballWinners = [];
+    let pinballRacers = [];
+    let pinballTarget = 0;
+    let pinballBoard = null;
+    let pinballFinished = 0;
+    let bubbleAudio = null;
+    let soundEnabled = true;
+    let lastBubbleSoundAt = 0;
 
     function hideAnnouncement() {
       clearTimeout(announcementTimer);
@@ -189,6 +230,7 @@
 
     function showAnnouncement(name, outcome) {
       clearTimeout(announcementTimer);
+      playBubbleSound(4);
       announcementName.textContent = name;
       announcementOutcome.textContent = outcome === "당첨" ? "🎉 당첨!" : "다음 기회";
       drawAnnouncement.hidden = false;
@@ -196,6 +238,43 @@
       void drawAnnouncement.offsetWidth;
       drawAnnouncement.classList.add("announcement-show");
       announcementTimer = setTimeout(hideAnnouncement, 2200);
+    }
+
+    function playBubbleSound(tone = 0) {
+      if (!soundEnabled || !window.AudioContext) return;
+      if (!bubbleAudio) bubbleAudio = new AudioContext();
+      const now = bubbleAudio.currentTime;
+      const oscillator = bubbleAudio.createOscillator();
+      const gain = bubbleAudio.createGain();
+      const frequency = 380 + (tone % 6) * 55;
+      oscillator.type = "sine";
+      oscillator.frequency.setValueAtTime(frequency * 1.65, now);
+      oscillator.frequency.exponentialRampToValueAtTime(frequency * 0.62, now + 0.2);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.09, now + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+      oscillator.connect(gain);
+      gain.connect(bubbleAudio.destination);
+      oscillator.start(now);
+      oscillator.stop(now + 0.23);
+    }
+
+    function clearPinball() {
+      pinballRunId++;
+      cancelAnimationFrame(pinballFrame);
+      pinballAnimating = false;
+      pinballWinners = [];
+      pinballRacers = [];
+      pinballTarget = 0;
+      pinballBoard = null;
+      pinballFinished = 0;
+      pinballStart.disabled = false;
+      pinballStart.textContent = "🎮 핀볼 시작!";
+      pinballBoardWrap.replaceChildren();
+      pinballBoardWrap.hidden = true;
+      pinballResult.textContent = "";
+      pinballResult.hidden = true;
+      pinballStatus.textContent = "";
     }
 
     function clearPinEffects() {
@@ -263,6 +342,7 @@
         return;
       }
       setupStatus.textContent = "";
+      clearPinball();
       winnerCountInput.max = String(count);
       if (Number(winnerCountInput.value) > count) winnerCountInput.value = String(count);
       const previousNames = [...participants.querySelectorAll("input")].map(input => input.value);
@@ -388,6 +468,8 @@
     spinButton.addEventListener("click", () => {
       const draw = readDrawInputs(status);
       if (!draw) return;
+      playBubbleSound(1);
+      clearPinball();
       setDrawMode("roulette");
       ladderWrap.replaceChildren();
       ladderWrap.hidden = true;
@@ -432,6 +514,7 @@
     function drawLadder() {
       const draw = readDrawInputs(document.querySelector("#ladder-status"));
       if (!draw || ladderAnimating) return;
+      clearPinball();
       setDrawMode("ladder");
       const { names, winnerCount } = draw;
       ladderWrap.replaceChildren();
@@ -581,6 +664,7 @@
       function selectLadderPlayer(index) {
         if (ladderAnimating) return;
         ladderAnimating = true;
+        playBubbleSound(index);
         hideAnnouncement();
         ladderResult.hidden = true;
         ladderResult.textContent = "";
@@ -683,17 +767,249 @@
       }
     }
 
+    function createPinballBoard(names) {
+      const svgNS = "http://www.w3.org/2000/svg";
+      const width = Math.max(Math.max(300, pinballPanel.clientWidth - 48), 120 + (names.length - 1) * 48);
+      const height = 720;
+      const rows = Math.max(12, Math.min(20, names.length + 5));
+      const firstPegY = 112;
+      const lastPegY = 584;
+      const slotY = 625;
+      const side = 30;
+      const gap = (width - side * 2) / (names.length - 1);
+      const slotXs = names.map((_, index) => side + index * gap);
+      const svg = document.createElementNS(svgNS, "svg");
+      const add = (tag, attrs, text) => {
+        const element = document.createElementNS(svgNS, tag);
+        Object.entries(attrs).forEach(([key, value]) => element.setAttribute(key, value));
+        if (text) element.textContent = text;
+        svg.append(element);
+        return element;
+      };
+      svg.id = "pinball-board";
+      svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+      svg.setAttribute("width", String(width));
+      svg.setAttribute("height", String(height));
+      svg.setAttribute("role", "img");
+      svg.setAttribute("aria-label", "참가자별 핀볼 레이스 보드");
+      pinballBoardWrap.replaceChildren(svg);
+      pinballBoardWrap.hidden = false;
+      const defs = document.createElementNS(svgNS, "defs");
+      const gradient = document.createElementNS(svgNS, "linearGradient");
+      gradient.id = "pinball-board-bg";
+      gradient.setAttribute("x1", "0");
+      gradient.setAttribute("y1", "0");
+      gradient.setAttribute("x2", "1");
+      gradient.setAttribute("y2", "1");
+      [["0%", "#087c9d"], ["55%", "#07517b"], ["100%", "#06385e"]].forEach(([offset, color]) => {
+        const stop = document.createElementNS(svgNS, "stop");
+        stop.setAttribute("offset", offset);
+        stop.setAttribute("stop-color", color);
+        gradient.append(stop);
+      });
+      defs.append(gradient);
+      svg.append(defs);
+      add("rect", { x: 8, y: 8, width: width - 16, height: height - 16, rx: 24, fill: "url(#pinball-board-bg)", stroke: "#d8ffff", "stroke-width": 3 });
+      add("text", { x: width / 2, y: 48, fill: "#d8ffff", "font-size": 17, "font-weight": 800, "text-anchor": "middle" }, "PINBALL RACE");
+      add("path", { d: `M ${width / 2 - 14} 64 L ${width / 2} 78 L ${width / 2 + 14} 64`, fill: "none", stroke: "#a7fff1", "stroke-width": 4, "stroke-linecap": "round", "stroke-linejoin": "round" });
+      const pegRows = [];
+      for (let row = 0; row < rows; row++) {
+        const pegY = firstPegY + (lastPegY - firstPegY) * row / (rows - 1);
+        const offset = (row % 2 ? 1 : -1) * gap * 0.22;
+        const rowPegs = slotXs.map(x => {
+          const pegX = Math.max(side + 4, Math.min(width - side - 4, x + offset));
+          return add("circle", { cx: pegX, cy: pegY, r: 5, class: "pinball-peg" });
+        });
+        pegRows.push(rowPegs);
+      }
+      const slotRects = [];
+      const slotNumbers = [];
+      const slotLabels = [];
+      const slotWidth = Math.max(28, Math.min(70, gap * 0.82));
+      names.forEach((name, index) => {
+        slotRects.push(add("rect", { x: slotXs[index] - slotWidth / 2, y: slotY, width: slotWidth, height: 38, rx: 8, class: "pinball-slot" }));
+        slotNumbers.push(add("text", { x: slotXs[index], y: slotY + 17, class: "pinball-slot-label" }, String(index + 1)));
+        const maxNameLength = gap < 42 ? 3 : gap < 70 ? 5 : 8;
+        const displayName = name === `참가자 ${index + 1}`
+          ? `${index + 1}번`
+          : name.length > maxNameLength ? `${name.slice(0, maxNameLength - 1)}…` : name;
+        const label = add("text", { x: slotXs[index], y: slotY + 58, class: "pinball-slot-label" }, displayName);
+        label.setAttribute("font-size", gap < 55 ? "9" : gap < 75 ? "10" : "12");
+        label.setAttribute("aria-label", name);
+        slotLabels.push(label);
+      });
+      return { svg, rows, slotXs, pegRows, slotRects, slotNumbers, slotLabels, firstPegY, lastPegY, slotY, gap };
+    }
+
+    function buildPinballRoute(startLane, targetLane, laneCount, rows) {
+      const lanes = [startLane];
+      let lane = startLane;
+      for (let row = 0; row < rows; row++) {
+        const remaining = rows - row - 1;
+        const options = [lane - 1, lane, lane + 1].filter(next =>
+          next >= 0 && next < laneCount && Math.abs(next - targetLane) <= remaining);
+        lane = options[Math.floor(Math.random() * options.length)];
+        lanes.push(lane);
+      }
+      return lanes;
+    }
+
+    function createPinballRacer(name, index) {
+      const svgNS = "http://www.w3.org/2000/svg";
+      const lanes = buildPinballRoute(index, index, pinballBoard.slotXs.length, pinballBoard.rows);
+      const points = [{ x: pinballBoard.slotXs[index], y: 82 }];
+      for (let row = 0; row < pinballBoard.rows; row++) {
+        const peg = pinballBoard.pegRows[row][lanes[row + 1]];
+        points.push({ x: Number(peg.getAttribute("cx")), y: Number(peg.getAttribute("cy")) });
+      }
+      points.push({ x: pinballBoard.slotXs[index], y: pinballBoard.slotY + 20 });
+      const pathData = points.map((point, pointIndex) => `${pointIndex ? "L" : "M"} ${point.x} ${point.y}`).join(" ");
+      const trail = document.createElementNS(svgNS, "path");
+      trail.setAttribute("d", pathData);
+      trail.setAttribute("class", "pinball-trail");
+      trail.setAttribute("stroke", colors[index % colors.length]);
+      const ball = document.createElementNS(svgNS, "circle");
+      const radius = Math.max(6, Math.min(10, pinballBoard.gap * 0.14));
+      ball.setAttribute("r", String(radius));
+      ball.setAttribute("class", "pinball-ball");
+      ball.setAttribute("fill", colors[index % colors.length]);
+      ball.setAttribute("cx", String(points[0].x));
+      ball.setAttribute("cy", String(points[0].y));
+      const tag = document.createElementNS(svgNS, "text");
+      tag.setAttribute("class", "pinball-ball-tag");
+      tag.setAttribute("x", String(points[0].x));
+      tag.setAttribute("y", String(points[0].y + 3));
+      tag.textContent = String(index + 1);
+      const length = trail.getTotalLength();
+      trail.style.strokeDasharray = String(length);
+      trail.style.strokeDashoffset = String(length);
+      return {
+        name, index, lanes, trail, ball, tag, length,
+        duration: 3200 + Math.random() * 1800 + length * 0.12,
+        lastPegRow: -1,
+        finished: false
+      };
+    }
+
+    function finishPinballArrival(racer) {
+      racer.finished = true;
+      pinballFinished++;
+      const rank = pinballFinished;
+      pinballBoard.slotNumbers[racer.index].textContent = rank <= pinballTarget ? "★" : `${rank}위`;
+      if (rank <= pinballTarget) {
+        pinballWinners.push(racer.name);
+        pinballBoard.slotRects[racer.index].classList.add("winner");
+        pinballResult.textContent = `${racer.name} ${rank}번째 도착 · 당첨!`;
+        showAnnouncement(racer.name, "당첨");
+      } else {
+        pinballResult.textContent = `${racer.name} ${rank}번째 도착`;
+      }
+      pinballResult.hidden = false;
+      pinballResult.classList.remove("result-pop");
+      void pinballResult.offsetWidth;
+      pinballResult.classList.add("result-pop");
+      pinballStatus.textContent = `${racer.name}의 공이 ${rank}번째로 도착했어요.`;
+    }
+
+    function finishPinballRace() {
+      pinballAnimating = false;
+      pinballStart.disabled = false;
+      pinballStart.textContent = "🎮 다시 뽑기";
+      document.querySelectorAll(".tab").forEach(tab => { tab.disabled = false; });
+      document.querySelector("#make-inputs").disabled = false;
+      spinButton.disabled = false;
+      document.querySelector("#ladder-draw").disabled = false;
+      pinballStatus.textContent = `${pinballRacers.length}개 공 도착 완료 · 먼저 들어온 ${pinballTarget}명 당첨`;
+      pinballResult.textContent = `🎉 핀볼 당첨: ${pinballWinners.join(", ")}`;
+    }
+
+    function startPinballDraw() {
+      const draw = readDrawInputs(pinballStatus);
+      if (!draw || pinballAnimating) return;
+      clearPinball();
+      hideAnnouncement();
+      setDrawMode("pinball");
+      result.textContent = "";
+      result.hidden = true;
+      status.textContent = "";
+      ladderResult.textContent = "";
+      ladderResult.hidden = true;
+      ladderWrap.replaceChildren();
+      ladderWrap.hidden = true;
+      ladderPicker.hidden = true;
+      pinballTarget = draw.winnerCount;
+      pinballBoard = createPinballBoard(draw.names);
+      pinballWinners = [];
+      pinballFinished = 0;
+      pinballRacers = draw.names.map((name, index) => createPinballRacer(name, index));
+      pinballRacers.forEach(racer => pinballBoard.svg.append(racer.trail));
+      pinballRacers.forEach(racer => pinballBoard.svg.append(racer.ball, racer.tag));
+      pinballAnimating = true;
+      pinballStart.disabled = true;
+      pinballStart.textContent = "공들이 달리는 중...";
+      document.querySelectorAll(".tab").forEach(tab => { tab.disabled = true; });
+      document.querySelector("#make-inputs").disabled = true;
+      spinButton.disabled = true;
+      document.querySelector("#ladder-draw").disabled = true;
+      pinballResult.hidden = true;
+      pinballStatus.textContent = `${draw.names.length}개 공이 동시에 출발했어요!`;
+      lastBubbleSoundAt = performance.now();
+      playBubbleSound(2);
+      const runId = pinballRunId;
+      const startTime = performance.now();
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const animate = now => {
+        if (runId !== pinballRunId || !pinballAnimating) return;
+        let unfinished = false;
+        pinballRacers.forEach(racer => {
+          if (racer.finished) return;
+          const duration = reducedMotion ? racer.duration / 5 : racer.duration;
+          const progress = Math.min((now - startTime) / duration, 1);
+          const travel = progress * progress * (3 - 2 * progress);
+          const distance = racer.length * travel;
+          const point = racer.trail.getPointAtLength(distance);
+          racer.trail.style.strokeDashoffset = String(racer.length - distance);
+          racer.ball.setAttribute("cx", String(point.x));
+          racer.ball.setAttribute("cy", String(point.y));
+          racer.tag.setAttribute("x", String(point.x));
+          racer.tag.setAttribute("y", String(point.y + 3));
+          const row = Math.min(pinballBoard.rows - 1, Math.floor(travel * (pinballBoard.rows + 1)) - 1);
+          if (row >= 0 && row > racer.lastPegRow) {
+            racer.lastPegRow = row;
+            const peg = pinballBoard.pegRows[row][racer.lanes[row + 1]];
+            peg.classList.add("hit");
+            setTimeout(() => peg.classList.remove("hit"), 180);
+            if (!reducedMotion && now - lastBubbleSoundAt > 130) {
+              playBubbleSound(racer.index + row);
+              lastBubbleSoundAt = now;
+            }
+          }
+          if (progress === 1) finishPinballArrival(racer);
+          else unfinished = true;
+        });
+        if (unfinished) pinballFrame = requestAnimationFrame(animate);
+        else finishPinballRace();
+      };
+      pinballFrame = requestAnimationFrame(animate);
+    }
+
     function setDrawMode(mode) {
-      const roulette = mode === "roulette";
-      document.querySelector("#roulette-tab").setAttribute("aria-selected", String(roulette));
-      document.querySelector("#ladder-tab").setAttribute("aria-selected", String(!roulette));
-      document.querySelector("#roulette-panel").hidden = !roulette;
-      document.querySelector("#ladder-panel").hidden = roulette;
+      hideAnnouncement();
+      ["roulette", "ladder", "pinball"].forEach(name => {
+        document.querySelector(`#${name}-tab`).setAttribute("aria-selected", String(mode === name));
+        document.querySelector(`#${name}-panel`).hidden = mode !== name;
+      });
     }
 
     document.querySelector("#ladder-draw").addEventListener("click", drawLadder);
+    pinballStart.addEventListener("click", startPinballDraw);
+    soundToggle.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      soundToggle.setAttribute("aria-pressed", String(soundEnabled));
+      soundToggle.textContent = soundEnabled ? "🔊 효과음 켜짐" : "🔇 효과음 꺼짐";
+    });
     document.querySelectorAll(".tab").forEach(tab => {
-      tab.addEventListener("click", () => setDrawMode(tab.id === "roulette-tab" ? "roulette" : "ladder"));
+      tab.addEventListener("click", () => setDrawMode(tab.id.replace("-tab", "")));
     });
 
     renderParticipants();
