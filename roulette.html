@@ -32,9 +32,13 @@
     .wheel-shell { position: relative; width: min(100%, 620px); margin: 12px auto; aspect-ratio: 1; }
     .wheel-shell::before { position: absolute; inset: -14px; border: 2px solid #ffffffad; border-radius: 50%; content: ""; background: linear-gradient(135deg, #ffffff48, transparent 40%, #62dfbc30); box-shadow: 0 0 34px #2ac5d35c; pointer-events: none; }
     .wheel { position: absolute; inset: 0; overflow: hidden; border: 9px solid #f5ffff; border-radius: 50%; box-shadow: 0 18px 44px #087c9d36, inset 0 0 24px #ffffff8c; transition: transform 5.4s cubic-bezier(.12,.75,.12,1); }
+    #wheel-pins { position: absolute; z-index: 2; inset: 0; pointer-events: none; }
+    .wheel-pin { position: absolute; width: 12px; height: 12px; border: 1px solid #ffffff; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffffff, #80f5e1 42%, #0786a5 78%); box-shadow: 0 0 0 2px #087c9d88, 0 2px 6px #064e3b66, inset 0 1px 2px #ffffff; transform: translate(-50%, -50%); }
+    .wheel-pin.hit { animation: pinHit .14s ease-out; }
     #roulette-panel.spinning .wheel-shell::before { animation: wheelAura 1.2s ease-in-out infinite alternate; }
     .wheel-number { position: absolute; color: white; font-size: clamp(14px, 2.4vw, 22px); font-weight: 800; text-align: center; text-shadow: 0 1px 3px #17255480; transform: translate(-50%, -50%); }
-    .pointer { position: absolute; z-index: 1; top: -8px; left: 50%; width: 0; height: 0; transform: translateX(-50%); border-right: 18px solid transparent; border-left: 18px solid transparent; border-top: 36px solid #087c9d; filter: drop-shadow(0 3px 4px #07598555); }
+    .pointer { position: absolute; z-index: 3; top: -8px; left: 50%; width: 0; height: 0; transform: translateX(-50%); transform-origin: 50% 0; border-right: 18px solid transparent; border-left: 18px solid transparent; border-top: 36px solid #087c9d; filter: drop-shadow(0 3px 4px #07598555); }
+    .pointer.hit { animation: pointerHit .14s ease-out; }
     .draw-controls { text-align: center; }
     #spin { width: 100%; margin-top: 12px; background: linear-gradient(135deg, #18a9d2, #13b981); }
     .result-banner { margin-top: 18px; padding: 18px; border-radius: 16px; font-size: 1.35rem; font-weight: 800; text-align: center; }
@@ -72,6 +76,8 @@
     @keyframes floatOrb { 50% { transform: translate(-14px, 18px) scale(1.06); } }
     @keyframes skyBreeze { to { transform: translateX(1.2%) scale(1.035); } }
     @keyframes wheelAura { to { box-shadow: 0 0 54px #22c5a799, inset 0 0 22px #ffffffaa; transform: scale(1.025); } }
+    @keyframes pinHit { 50% { transform: translate(-50%, -50%) scale(1.55); filter: brightness(1.35); } }
+    @keyframes pointerHit { 35% { transform: translateX(-50%) rotate(10deg); } }
     @keyframes bubbleRise { to { transform: translate(var(--bubble-drift), -260px) scale(.45); opacity: 0; } }
     @keyframes ladderReveal { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: translateY(0); } }
     @keyframes resultPop { 50% { transform: scale(1.035); } }
@@ -105,7 +111,9 @@
     </div>
     <section id="roulette-panel" class="panel draw-layout" role="tabpanel" aria-labelledby="roulette-tab">
       <div class="wheel-shell">
-        <div id="wheel" class="wheel" aria-label="참가자 룰렛"></div>
+        <div id="wheel" class="wheel" aria-label="참가자 룰렛">
+          <div id="wheel-pins" aria-hidden="true"></div>
+        </div>
         <div class="pointer" aria-hidden="true"></div>
       </div>
       <div class="draw-controls">
@@ -144,6 +152,8 @@
     const winnerCountInput = document.querySelector("#winner-count");
     const participants = document.querySelector("#participants");
     const wheel = document.querySelector("#wheel");
+    const wheelPins = document.querySelector("#wheel-pins");
+    const pointer = document.querySelector(".pointer");
     const wheelShell = document.querySelector(".wheel-shell");
     const roulettePanel = document.querySelector("#roulette-panel");
     const legend = document.querySelector("#legend");
@@ -166,6 +176,8 @@
     let pendingWinner = null;
     let rouletteTarget = 0;
     let rouletteTimer;
+    let pinTimers = [];
+    let pinElements = [];
     let announcementTimer;
     let ladderAnimating = false;
 
@@ -184,6 +196,51 @@
       void drawAnnouncement.offsetWidth;
       drawAnnouncement.classList.add("announcement-show");
       announcementTimer = setTimeout(hideAnnouncement, 2200);
+    }
+
+    function clearPinEffects() {
+      pinTimers.forEach(clearTimeout);
+      pinTimers = [];
+      pinElements.forEach(pin => pin.classList.remove("hit"));
+      pointer.classList.remove("hit");
+    }
+
+    function pinHitTime(progress) {
+      let low = 0;
+      let high = 1;
+      for (let i = 0; i < 16; i++) {
+        const t = (low + high) / 2;
+        const inverse = 1 - t;
+        const eased = 3 * inverse * inverse * t * 0.75 + 3 * inverse * t * t + t * t * t;
+        if (eased < progress) low = t;
+        else high = t;
+      }
+      const t = (low + high) / 2;
+      const inverse = 1 - t;
+      return 3 * inverse * inverse * t * 0.12 + 3 * inverse * t * t * 0.12 + t * t * t;
+    }
+
+    function schedulePinHits(startAngle, endAngle, slice) {
+      clearPinEffects();
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const firstPin = Math.floor(startAngle / slice) + 1;
+      const lastPin = Math.floor(endAngle / slice);
+      for (let pinIndex = firstPin; pinIndex <= lastPin; pinIndex++) {
+        const progress = (pinIndex * slice - startAngle) / (endAngle - startAngle);
+        const pin = pinElements[pinIndex % pinElements.length];
+        const timer = setTimeout(() => {
+          pin.classList.remove("hit");
+          pointer.classList.remove("hit");
+          void pin.offsetWidth;
+          pin.classList.add("hit");
+          pointer.classList.add("hit");
+          pinTimers.push(setTimeout(() => {
+            pin.classList.remove("hit");
+            pointer.classList.remove("hit");
+          }, 120));
+        }, pinHitTime(progress) * 5400);
+        pinTimers.push(timer);
+      }
     }
 
     function releaseBubbles(container, count) {
@@ -210,13 +267,23 @@
       if (Number(winnerCountInput.value) > count) winnerCountInput.value = String(count);
       const previousNames = [...participants.querySelectorAll("input")].map(input => input.value);
       participants.replaceChildren();
-      wheel.replaceChildren();
+      clearPinEffects();
+      wheel.replaceChildren(wheelPins);
+      wheelPins.replaceChildren();
+      pinElements = [];
       legend.replaceChildren();
       const slice = 360 / count;
       const stops = Array.from({ length: count }, (_, i) =>
         `${colors[i % colors.length]} ${i * slice}deg ${(i + 1) * slice}deg`);
       wheel.style.background = `conic-gradient(from 0deg, ${stops.join(", ")})`;
       for (let i = 0; i < count; i++) {
+        const pin = document.createElement("span");
+        pin.className = "wheel-pin";
+        const pinRadians = (i * slice - 90) * Math.PI / 180;
+        pin.style.left = `${50 + Math.cos(pinRadians) * 47}%`;
+        pin.style.top = `${50 + Math.sin(pinRadians) * 47}%`;
+        wheelPins.append(pin);
+        pinElements.push(pin);
         const label = document.createElement("label");
         label.textContent = `참가자 ${i + 1}`;
         const input = document.createElement("input");
@@ -308,7 +375,13 @@
       releaseBubbles(wheelShell, 7);
       const slice = 360 / participants.querySelectorAll("input").length;
       const winnerIndex = pendingWinner.index;
-      rotation += 6 * 360 + (360 - (winnerIndex + 0.5) * slice - rotation % 360 + 360) % 360;
+      const startRotation = rotation;
+      const stopPosition = Math.random() < 0.5
+        ? 0.06 + Math.random() * 0.1
+        : 0.84 + Math.random() * 0.1;
+      const stopAngle = (winnerIndex + stopPosition) * slice;
+      rotation += 6 * 360 + (360 - stopAngle - rotation % 360 + 360) % 360;
+      schedulePinHits(startRotation, rotation, slice);
       wheel.style.transform = `rotate(${rotation}deg)`;
     }
 
