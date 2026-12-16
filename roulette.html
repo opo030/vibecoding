@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>친구들과 함께하는 제비뽑기 룰렛</title>
+  <style>
+    :root { color-scheme: light; font-family: "Pretendard", "Noto Sans KR", sans-serif; color: #172554; background: #f3f6ff; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 32px 16px; }
+    main { max-width: 1200px; margin: auto; }
+    h1 { margin: 0 0 8px; text-align: center; }
+    .intro { margin: 0 0 28px; color: #64748b; text-align: center; }
+    .panel { margin: 18px 0; padding: 24px; border: 1px solid #dbe4ff; border-radius: 20px; background: white; box-shadow: 0 10px 30px #1e3a8a0d; }
+    .setup { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+    label { display: grid; gap: 7px; font-weight: 700; }
+    input { width: 100%; padding: 11px 12px; border: 1px solid #cbd5e1; border-radius: 10px; font: inherit; }
+    .count-field { width: 150px; }
+    [hidden] { display: none !important; }
+    .tabs { display: flex; gap: 10px; margin: 22px 0 12px; }
+    .tab { flex: 1; background: #dbe4ff; color: #243b80; }
+    .tab[aria-selected="true"] { background: #3156d3; color: white; }
+    button { padding: 12px 18px; border: 0; border-radius: 11px; background: #3156d3; color: white; font: inherit; font-weight: 700; cursor: pointer; }
+    button:hover { background: #2443b2; }
+    button:focus-visible, input:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
+    button:disabled { cursor: wait; opacity: .65; }
+    #participants { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 20px; }
+    #participants label { grid-template-columns: 1fr; }
+    .draw-layout { display: grid; grid-template-columns: minmax(380px, 1.2fr) minmax(280px, .8fr); align-items: center; gap: 42px; }
+    .wheel-shell { position: relative; width: min(100%, 500px); margin: 12px auto; aspect-ratio: 1; }
+    .wheel { position: absolute; inset: 0; overflow: hidden; border: 8px solid white; border-radius: 50%; box-shadow: 0 8px 24px #17255430; transition: transform 5.4s cubic-bezier(.12,.75,.12,1); }
+    .wheel-number { position: absolute; top: 50%; left: 50%; color: white; font-size: clamp(12px, 2.8vw, 18px); font-weight: 800; text-shadow: 0 1px 3px #17255480; }
+    .pointer { position: absolute; z-index: 1; top: -8px; left: 50%; width: 0; height: 0; transform: translateX(-50%); border-right: 17px solid transparent; border-left: 17px solid transparent; border-top: 34px solid #172554; }
+    .draw-controls { text-align: center; }
+    #spin { width: 100%; margin-top: 12px; background: #e85d75; }
+    #spin:hover { background: #cf3e5a; }
+    .result-banner { margin-top: 18px; padding: 18px; border-radius: 16px; font-size: 1.35rem; font-weight: 800; text-align: center; }
+    .roulette-result { border: 1px solid #fecdd3; background: #fff1f2; color: #be123c; }
+    .ladder-result { border: 1px solid #bfdbfe; background: #eff6ff; color: #1d4ed8; }
+    #status { min-height: 24px; color: #b42318; }
+    #legend { display: grid; gap: 8px; margin-top: 18px; }
+    .legend-item { display: flex; align-items: center; gap: 9px; color: #475569; }
+    .swatch { width: 13px; height: 13px; border-radius: 50%; }
+    #ladder-wrap { overflow-x: auto; padding: 8px 0; }
+    #ladder-wrap svg { display: block; max-width: none; margin: auto; }
+    .ladder-player-picker { position: sticky; top: 0; z-index: 2; padding: 12px; border-radius: 12px; background: #fff; box-shadow: 0 4px 16px #17255418; }
+    #ladder-players { display: flex; flex-wrap: wrap; gap: 8px; }
+    .ladder-player { padding: 9px 13px; border: 1px solid #cbd5e1; background: #f8fafc; color: #172554; }
+    .ladder-player[aria-pressed="true"] { border-color: #3156d3; background: #dbeafe; color: #1d4ed8; }
+    .ladder-path { fill: none; stroke: #94a3b8; stroke-width: 3; }
+    .ladder-path.winner { stroke: #e85d75; stroke-width: 5; }
+    .ladder-path.active { stroke: #168aad; stroke-width: 6; }
+    .ladder-path.active.winner { stroke: #e85d75; }
+    .ladder-runner { fill: #ffd166; stroke: white; stroke-width: 4; filter: drop-shadow(0 2px 4px #17255480); }
+    .ladder-label { fill: #172554; font: 700 16px sans-serif; text-anchor: middle; }
+    .ladder-prize { font: 700 15px sans-serif; text-anchor: middle; }
+    #ladder-result { margin-top: 16px; }
+    @media (max-width: 750px) { body { padding: 22px 12px; } .panel { padding: 18px; } .draw-layout { grid-template-columns: 1fr; gap: 12px; } .wheel-shell { width: min(88vw, 420px); } }
+    @media (prefers-reduced-motion: reduce) { .wheel { transition-duration: .01ms; } }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>🎡 제비뽑기 룰렛</h1>
+    <p class="intro">참가자 이름은 선택사항이에요. 비워 두면 기본 이름으로 룰렛이나 사다리를 진행합니다!</p>
+    <section class="panel" aria-labelledby="setup-title">
+      <h2 id="setup-title">참가자 설정</h2>
+      <div class="setup">
+        <label class="count-field" for="count">참가 인원수
+          <input id="count" type="number" min="2" max="20" value="4">
+        </label>
+        <label class="count-field" for="winner-count">당첨 인원수
+          <input id="winner-count" type="number" min="1" max="4" value="1">
+        </label>
+        <button id="make-inputs" type="button">참가자 입력 만들기</button>
+      </div>
+      <div id="participants"></div>
+      <div id="setup-status" role="status" aria-live="polite"></div>
+    </section>
+    <div class="tabs" role="tablist" aria-label="제비뽑기 방식">
+      <button id="roulette-tab" class="tab" type="button" role="tab" aria-selected="true" aria-controls="roulette-panel">🎡 룰렛</button>
+      <button id="ladder-tab" class="tab" type="button" role="tab" aria-selected="false" aria-controls="ladder-panel">🪜 사다리타기</button>
+    </div>
+    <section id="roulette-panel" class="panel draw-layout" role="tabpanel" aria-labelledby="roulette-tab">
+      <div class="wheel-shell">
+        <div id="wheel" class="wheel" aria-label="참가자 룰렛"></div>
+        <div class="pointer" aria-hidden="true"></div>
+      </div>
+      <div class="draw-controls">
+        <h2>룰렛 당첨자 뽑기</h2>
+        <p>이름은 비워 두어도 괜찮아요. 기본 참가자 이름으로 룰렛을 돌립니다.</p>
+        <button id="spin" type="button">룰렛 돌리기!</button>
+        <div id="result" class="result-banner roulette-result" aria-live="polite" hidden></div>
+        <div id="status" role="status" aria-live="polite"></div>
+        <div id="legend"></div>
+      </div>
+    </section>
+    <section id="ladder-panel" class="panel" role="tabpanel" aria-labelledby="ladder-tab" hidden>
+      <h2>사다리타기 당첨자 뽑기</h2>
+      <p>사다리를 만든 다음, 결과를 확인할 참가자 이름을 하나씩 선택하세요.</p>
+      <button id="ladder-draw" type="button">사다리 타기!</button>
+      <div id="ladder-status" role="status" aria-live="polite"></div>
+      <div id="ladder-picker" class="ladder-player-picker" hidden>
+        <p>결과를 확인할 참가자 이름을 선택하세요.</p>
+        <div id="ladder-players"></div>
+      </div>
+      <div id="ladder-wrap" hidden></div>
+      <div id="ladder-result" class="result-banner ladder-result" aria-live="polite" hidden></div>
+    </section>
+  </main>
+  <script>
+    const colors = ["#3156d3", "#e85d75", "#f4a62a", "#22a68a", "#8657c8", "#168aad", "#e07132", "#5b8c3a"];
+    const countInput = document.querySelector("#count");
+    const winnerCountInput = document.querySelector("#winner-count");
+    const participants = document.querySelector("#participants");
+    const wheel = document.querySelector("#wheel");
+    const legend = document.querySelector("#legend");
+    const spinButton = document.querySelector("#spin");
+    const result = document.querySelector("#result");
+    const status = document.querySelector("#status");
+    const setupStatus = document.querySelector("#setup-status");
+    const ladderPicker = document.querySelector("#ladder-picker");
+    const ladderPlayers = document.querySelector("#ladder-players");
+    const ladderWrap = document.querySelector("#ladder-wrap");
+    const ladderResult = document.querySelector("#ladder-result");
+    let rotation = 0;
+    let roulettePool = [];
+    let rouletteWinners = [];
+    let pendingWinner = null;
+    let rouletteTarget = 0;
+    let rouletteTimer;
+    let ladderAnimating = false;
+
+    function renderParticipants() {
+      const count = Number(countInput.value);
+      if (!Number.isInteger(count) || count < 2 || count > 20) {
+        setupStatus.textContent = "인원수는 2명부터 20명까지 입력해 주세요.";
+        return;
+      }
+      setupStatus.textContent = "";
+      winnerCountInput.max = String(count);
+      if (Number(winnerCountInput.value) > count) winnerCountInput.value = String(count);
+      const previousNames = [...participants.querySelectorAll("input")].map(input => input.value);
+      participants.replaceChildren();
+      wheel.replaceChildren();
+      legend.replaceChildren();
+      const slice = 360 / count;
+      const stops = Array.from({ length: count }, (_, i) =>
+        `${colors[i % colors.length]} ${i * slice}deg ${(i + 1) * slice}deg`);
+      wheel.style.background = `conic-gradient(from 0deg, ${stops.join(", ")})`;
+      for (let i = 0; i < count; i++) {
+        const label = document.createElement("label");
+        label.textContent = `참가자 ${i + 1}`;
+        const input = document.createElement("input");
+        input.type = "text";
+        input.maxLength = 30;
+        input.placeholder = `이름 ${i + 1}`;
+        input.value = previousNames[i] || "";
+        input.setAttribute("aria-label", `참가자 ${i + 1} 이름`);
+        label.append(input);
+        participants.append(label);
+        const number = document.createElement("span");
+        number.className = "wheel-number";
+        number.textContent = String(i + 1);
+        const angle = (i + 0.5) * slice;
+        number.style.transform = `rotate(${angle}deg) translateY(-${Math.min(115, 32 + count * 4)}px) rotate(${-angle}deg)`;
+        wheel.append(number);
+        const item = document.createElement("div");
+        item.className = "legend-item";
+        const swatch = document.createElement("span");
+        swatch.className = "swatch";
+        swatch.style.backgroundColor = colors[i % colors.length];
+        const name = document.createElement("span");
+        name.textContent = `${i + 1}번: ${input.value.trim() || `참가자 ${i + 1}`}`;
+        input.addEventListener("input", () => { name.textContent = `${i + 1}번: ${input.value.trim() || `참가자 ${i + 1}`}`; });
+        item.append(swatch, name);
+        legend.append(item);
+      }
+      rotation = 0;
+      clearTimeout(rouletteTimer);
+      roulettePool = [];
+      rouletteWinners = [];
+      pendingWinner = null;
+      rouletteTarget = 0;
+      wheel.style.transition = "none";
+      wheel.style.transform = "rotate(0deg)";
+      requestAnimationFrame(() => { wheel.style.transition = ""; });
+      result.textContent = "";
+      result.hidden = true;
+      status.textContent = "";
+      spinButton.disabled = false;
+      ladderWrap.replaceChildren();
+      ladderWrap.hidden = true;
+      ladderPicker.hidden = true;
+      ladderPlayers.replaceChildren();
+      ladderResult.textContent = "";
+      ladderResult.hidden = true;
+      document.querySelector("#ladder-status").textContent = "";
+    }
+
+    document.querySelector("#make-inputs").addEventListener("click", renderParticipants);
+    function readDrawInputs(statusElement) {
+      const names = [...participants.querySelectorAll("input")].map((input, index) =>
+        input.value.trim() || `참가자 ${index + 1}`);
+      if (names.length !== Number(countInput.value)) {
+        statusElement.textContent = "인원수를 바꿨다면 먼저 참가자 입력 만들기를 눌러 주세요.";
+        return null;
+      }
+      const winnerCount = Number(winnerCountInput.value);
+      if (!Number.isInteger(winnerCount) || winnerCount < 1 || winnerCount > names.length) {
+        statusElement.textContent = `당첨 인원수는 1명부터 ${names.length}명까지 입력해 주세요.`;
+        return null;
+      }
+      statusElement.textContent = "";
+      return { names, winnerCount };
+    }
+
+    function spinNext() {
+      if (!roulettePool.length) {
+        result.textContent = `🎉 당첨: ${rouletteWinners.join(", ")}`;
+        result.hidden = false;
+        status.textContent = "";
+        spinButton.disabled = false;
+        document.querySelectorAll(".tab").forEach(tab => { tab.disabled = false; });
+        document.querySelector("#make-inputs").disabled = false;
+        return;
+      }
+      const poolIndex = Math.floor(Math.random() * roulettePool.length);
+      pendingWinner = roulettePool.splice(poolIndex, 1)[0];
+      const slice = 360 / participants.querySelectorAll("input").length;
+      const winnerIndex = pendingWinner.index;
+      rotation += 6 * 360 + (360 - (winnerIndex + 0.5) * slice - rotation % 360 + 360) % 360;
+      wheel.style.transform = `rotate(${rotation}deg)`;
+    }
+
+    spinButton.addEventListener("click", () => {
+      const draw = readDrawInputs(status);
+      if (!draw) return;
+      setDrawMode("roulette");
+      ladderWrap.replaceChildren();
+      ladderWrap.hidden = true;
+      ladderPicker.hidden = true;
+      ladderPlayers.replaceChildren();
+      ladderResult.textContent = "";
+      ladderResult.hidden = true;
+      document.querySelector("#ladder-status").textContent = "";
+      rouletteWinners = [];
+      roulettePool = draw.names.map((name, index) => ({ name, index }));
+      rouletteTarget = draw.winnerCount;
+      for (let i = roulettePool.length - 1; i > 0; i--) {
+        const pick = Math.floor(Math.random() * (i + 1));
+        [roulettePool[i], roulettePool[pick]] = [roulettePool[pick], roulettePool[i]];
+      }
+      roulettePool = roulettePool.slice(0, rouletteTarget);
+      result.textContent = "";
+      result.hidden = true;
+      status.textContent = `당첨자를 뽑고 있어요 (0/${draw.winnerCount})`;
+      spinButton.disabled = true;
+      document.querySelectorAll(".tab").forEach(tab => { tab.disabled = true; });
+      document.querySelector("#make-inputs").disabled = true;
+      spinNext();
+    });
+
+    wheel.addEventListener("transitionend", event => {
+      if (event.propertyName !== "transform" || !pendingWinner) return;
+      rouletteWinners.push(pendingWinner.name);
+      pendingWinner = null;
+      status.textContent = `당첨자를 뽑고 있어요 (${rouletteWinners.length}/${rouletteTarget})`;
+      rouletteTimer = setTimeout(spinNext, 350);
+    });
+
+    function drawLadder() {
+      const draw = readDrawInputs(document.querySelector("#ladder-status"));
+      if (!draw || ladderAnimating) return;
+      setDrawMode("ladder");
+      const { names, winnerCount } = draw;
+      ladderWrap.replaceChildren();
+      ladderPlayers.replaceChildren();
+      ladderPicker.hidden = true;
+      ladderResult.textContent = "";
+      ladderResult.hidden = true;
+      ladderWrap.hidden = false;
+      result.textContent = "";
+      result.hidden = true;
+      status.textContent = "";
+      const ladderButton = document.querySelector("#ladder-draw");
+      const makeInputsButton = document.querySelector("#make-inputs");
+      const tabs = [...document.querySelectorAll(".tab")];
+      const ladderStatus = document.querySelector("#ladder-status");
+      ladderStatus.textContent = "사다리가 준비됐어요. 이름을 눌러 결과를 확인하세요.";
+      const width = Math.max(700, 120 + (names.length - 1) * 68);
+      const height = 2000;
+      const left = 48;
+      const step = (width - 96) / (names.length - 1);
+      const top = 80;
+      const bottom = 1880;
+      const x = lane => left + lane * step;
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+      svg.setAttribute("width", String(width));
+      svg.setAttribute("height", String(height));
+      svg.setAttribute("role", "img");
+      svg.setAttribute("aria-label", "참가자별 사다리와 당첨 결과");
+      const add = (tag, attrs, text) => {
+        const element = document.createElementNS("http://www.w3.org/2000/svg", tag);
+        Object.entries(attrs).forEach(([key, value]) => element.setAttribute(key, value));
+        if (text) element.textContent = text;
+        svg.append(element);
+        return element;
+      };
+      for (let lane = 0; lane < names.length; lane++) {
+        add("line", { x1: x(lane), y1: top, x2: x(lane), y2: bottom, stroke: "#64748b", "stroke-width": 3 });
+        add("text", { x: x(lane), y: 38, class: "ladder-label" }, names[lane]);
+      }
+      const rows = Array.from({ length: 48 }, () => {
+        const rungs = [];
+        for (let lane = 0; lane < names.length - 1; lane++) {
+          if (Math.random() < 0.32) {
+            rungs.push(lane);
+            lane++;
+          }
+        }
+        if (!rungs.length) rungs.push(Math.floor(Math.random() * (names.length - 1)));
+        return rungs;
+      });
+      rows.forEach((rungs, row) => {
+        const y = top + (row + 1) * (bottom - top) / (rows.length + 1);
+        rungs.forEach(lane => add("line", { x1: x(lane), y1: y, x2: x(lane + 1), y2: y, stroke: "#64748b", "stroke-width": 3 }));
+      });
+      const outcomes = Array(names.length).fill("다음 기회");
+      const slots = names.map((_, index) => index);
+      for (let i = 0; i < winnerCount; i++) {
+        const pick = i + Math.floor(Math.random() * (slots.length - i));
+        [slots[i], slots[pick]] = [slots[pick], slots[i]];
+        outcomes[slots[i]] = "당첨";
+      }
+      const ends = [];
+      const paths = names.map((_, start) => {
+        let lane = start;
+        let d = `M ${x(lane)} ${top}`;
+        rows.forEach((rungs, row) => {
+          const y = top + (row + 1) * (bottom - top) / (rows.length + 1);
+          if (rungs.includes(lane)) {
+            d += ` L ${x(lane)} ${y} L ${x(lane + 1)} ${y}`;
+            lane++;
+          } else if (rungs.includes(lane - 1)) {
+            d += ` L ${x(lane)} ${y} L ${x(lane - 1)} ${y}`;
+            lane--;
+          }
+        });
+        ends[start] = lane;
+        return d + ` L ${x(lane)} ${bottom}`;
+      });
+      const pathElements = paths.map((d, index) => {
+        const path = add("path", { d, class: `ladder-path${outcomes[ends[index]] === "당첨" ? " winner" : ""}` });
+        return path;
+      });
+      const prizeLabels = outcomes.map((_, lane) =>
+        add("text", { x: x(lane), y: 1940, class: "ladder-prize", fill: "#64748b" }, "?"));
+      ladderWrap.append(svg);
+      const runner = add("circle", { class: "ladder-runner", r: 12, "aria-hidden": "true" });
+      const lengths = pathElements.map(path => path.getTotalLength());
+      pathElements.forEach((path, index) => {
+        path.style.strokeDasharray = String(lengths[index]);
+        path.style.strokeDashoffset = String(lengths[index]);
+      });
+      runner.style.display = "none";
+      ladderPlayers.replaceChildren();
+      ladderPicker.hidden = false;
+      const playerButtons = names.map((name, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "ladder-player";
+        button.textContent = name;
+        button.setAttribute("aria-pressed", "false");
+        button.addEventListener("click", () => selectLadderPlayer(index));
+        ladderPlayers.append(button);
+        return button;
+      });
+
+      function selectLadderPlayer(index) {
+        if (ladderAnimating) return;
+        ladderAnimating = true;
+        ladderResult.hidden = true;
+        ladderResult.textContent = "";
+        ladderStatus.textContent = `${names[index]}의 사다리를 따라가고 있어요...`;
+        ladderButton.disabled = true;
+        makeInputsButton.disabled = true;
+        tabs.forEach(tab => { tab.disabled = true; });
+        playerButtons.forEach((button, playerIndex) => {
+          button.disabled = true;
+          button.setAttribute("aria-pressed", String(playerIndex === index));
+        });
+        pathElements.forEach((path, pathIndex) => {
+          path.style.strokeDashoffset = String(lengths[pathIndex]);
+          path.classList.toggle("active", pathIndex === index);
+        });
+        const path = pathElements[index];
+        const length = lengths[index];
+        const startPoint = path.getPointAtLength(0);
+        runner.setAttribute("cx", String(startPoint.x));
+        runner.setAttribute("cy", String(startPoint.y));
+        runner.style.display = "";
+        const finish = () => {
+          path.style.strokeDashoffset = "0";
+          const endPoint = path.getPointAtLength(length);
+          runner.setAttribute("cx", String(endPoint.x));
+          runner.setAttribute("cy", String(endPoint.y));
+          const outcome = outcomes[ends[index]];
+          prizeLabels[ends[index]].textContent = outcome;
+          prizeLabels[ends[index]].setAttribute("fill", outcome === "당첨" ? "#e85d75" : "#64748b");
+          ladderResult.textContent = `${names[index]}의 결과: ${outcome === "당첨" ? "🎉 당첨!" : "다음 기회"}`;
+          ladderResult.hidden = false;
+          ladderStatus.textContent = `${names[index]} 도착! 다른 이름도 선택해 보세요.`;
+          ladderButton.disabled = false;
+          makeInputsButton.disabled = false;
+          tabs.forEach(tab => { tab.disabled = false; });
+          playerButtons.forEach(button => { button.disabled = false; });
+          ladderAnimating = false;
+        };
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          finish();
+          return;
+        }
+        const startTime = performance.now();
+        const startScroll = Math.max(0, ladderWrap.getBoundingClientRect().top + window.scrollY - 32);
+        const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        const endScroll = Math.min(maxScroll, startScroll + height - window.innerHeight + 280);
+        const duration = 6000;
+        const animate = now => {
+          const progress = Math.min((now - startTime) / duration, 1);
+          path.style.strokeDashoffset = String(length * (1 - progress));
+          const point = path.getPointAtLength(length * progress);
+          runner.setAttribute("cx", String(point.x));
+          runner.setAttribute("cy", String(point.y));
+          window.scrollTo(0, startScroll + (endScroll - startScroll) * progress);
+          if (progress < 1) requestAnimationFrame(animate);
+          else finish();
+        };
+        requestAnimationFrame(animate);
+      }
+    }
+
+    function setDrawMode(mode) {
+      const roulette = mode === "roulette";
+      document.querySelector("#roulette-tab").setAttribute("aria-selected", String(roulette));
+      document.querySelector("#ladder-tab").setAttribute("aria-selected", String(!roulette));
+      document.querySelector("#roulette-panel").hidden = !roulette;
+      document.querySelector("#ladder-panel").hidden = roulette;
+    }
+
+    document.querySelector("#ladder-draw").addEventListener("click", drawLadder);
+    document.querySelectorAll(".tab").forEach(tab => {
+      tab.addEventListener("click", () => setDrawMode(tab.id === "roulette-tab" ? "roulette" : "ladder"));
+    });
+
+    renderParticipants();
+  </script>
+</body>
+</html>
