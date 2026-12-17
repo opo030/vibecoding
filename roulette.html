@@ -859,7 +859,9 @@
     function createPinballRacer(name, index) {
       const svgNS = "http://www.w3.org/2000/svg";
       const radius = Math.max(5, Math.min(7, pinballBoard.gap * 0.12));
-      const x = pinballBoard.startXs[index] + (Math.random() - 0.5) * pinballBoard.gap * 0.16;
+      const x = pinballBoard.startXs[index] +
+        (Math.random() - 0.5) * pinballBoard.gap * 0.48 +
+        (index % 2 ? 18 : -18);
       const y = 118;
       const ball = document.createElementNS(svgNS, "circle");
       ball.setAttribute("r", String(radius));
@@ -877,8 +879,8 @@
       rankTag.style.display = "none";
       return {
         name, index, ball, tag, rankTag, radius, x, y,
-        vx: (Math.random() - 0.5) * 48,
-        vy: 0,
+        vx: (Math.random() - 0.5) * 90,
+        vy: 20 + Math.random() * 35,
         previousY: y,
         previousX: x,
         stuckPeg: null,
@@ -919,7 +921,7 @@
         racer.vx += impulse * normalX;
         racer.vy += impulse * normalY;
       }
-      racer.vx += side * (22 + Math.random() * 28);
+      racer.vx += side * (38 + Math.random() * 42);
       if (racer.vy < -145) racer.vy = -145;
       if (racer.vy < 85) racer.vy = 85 + Math.random() * 45;
       if (Math.abs(racer.vx) < 45) {
