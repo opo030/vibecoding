@@ -66,15 +66,19 @@
     #ladder-all-results { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 12px; }
     .ladder-summary-item { padding: 10px; border: 1px solid #b6e8dfaa; border-radius: 12px; background: linear-gradient(135deg, #dfffff9e, #d5ffe8a6); color: #087c78; font-weight: 700; backdrop-filter: blur(9px); }
     #pinball-board-wrap { overflow-x: auto; margin-top: 16px; padding: 8px; border: 1px solid #ffffffc9; border-radius: 20px; background: #d3ffff60; box-shadow: inset 0 2px 12px #087c9d14; }
+    .pinball-legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px 12px; margin-top: 12px; }
+    .pinball-legend-item { display: flex; align-items: center; gap: 8px; min-width: 0; color: #12687e; font-weight: 700; overflow-wrap: anywhere; }
+    .pinball-legend-swatch { flex: 0 0 12px; width: 12px; height: 12px; border: 1px solid #ffffff; border-radius: 50%; box-shadow: 0 0 0 1px #087c9d44; }
     #pinball-board { display: block; max-width: none; margin: auto; border: 1px solid #ffffffc9; border-radius: 16px; box-shadow: 0 12px 30px #07598530; }
     .pinball-peg { fill: #d8ffff; stroke: #70ebea; stroke-width: 2; filter: drop-shadow(0 0 5px #53e7e5); }
     .pinball-peg.hit { fill: #ffffff; stroke: #b7ff7a; stroke-width: 4; filter: drop-shadow(0 0 10px #d7ff70); }
-    .pinball-trail { fill: none; stroke: #a7fff1; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; opacity: .7; filter: drop-shadow(0 0 5px #35d4d0); }
     .pinball-ball { fill: #f3ffff; stroke: #32e5d0; stroke-width: 3; filter: drop-shadow(0 0 8px #fff); }
+    .pinball-ball.winner { stroke: #d7ff70; stroke-width: 4; filter: drop-shadow(0 0 12px #d7ff70); }
     .pinball-ball-tag { fill: #064e63; font: 900 7px sans-serif; text-anchor: middle; pointer-events: none; }
-    .pinball-slot { fill: #d8ffffb8; stroke: #ffffff; stroke-width: 2; }
-    .pinball-slot.winner { fill: #a8ffc6; stroke: #1ab984; stroke-width: 4; }
-    .pinball-slot-label { fill: #12687e; font: 700 12px sans-serif; text-anchor: middle; }
+    .pinball-start-label { fill: #d8ffff; font: 700 10px sans-serif; text-anchor: middle; }
+    .pinball-rank-tag { fill: #ffffff; stroke: #06385e; stroke-width: 2px; paint-order: stroke; font: 900 11px sans-serif; text-anchor: middle; pointer-events: none; }
+    .pinball-floor { stroke: #d7ff70; stroke-width: 5; stroke-linecap: round; filter: drop-shadow(0 0 8px #d7ff70); }
+    .pinball-finish-label { fill: #d8ffff; font: 800 12px sans-serif; text-anchor: middle; letter-spacing: 3px; }
     #pinball-result { border-color: #8fe6ecc4; background: linear-gradient(135deg, #c8f8ffc2, #c5f8e6aa); color: #087c9d; }
     .ladder-path { fill: none; stroke: #70aeb8; stroke-width: 3; }
     .ladder-path.winner { stroke: #24b98b; stroke-width: 5; }
@@ -161,6 +165,7 @@
       <button id="pinball-start" type="button">🎮 핀볼 시작!</button>
       <div id="pinball-status" role="status" aria-live="polite"></div>
       <div id="pinball-board-wrap" hidden></div>
+      <div id="pinball-legend" class="pinball-legend" hidden></div>
       <div id="pinball-result" class="result-banner" aria-live="polite" hidden></div>
     </section>
     <div id="draw-announcement" role="status" aria-live="polite" aria-atomic="true" hidden>
@@ -196,6 +201,7 @@
     const soundToggle = document.querySelector("#sound-toggle");
     const pinballStatus = document.querySelector("#pinball-status");
     const pinballBoardWrap = document.querySelector("#pinball-board-wrap");
+    const pinballLegend = document.querySelector("#pinball-legend");
     const pinballResult = document.querySelector("#pinball-result");
     const drawAnnouncement = document.querySelector("#draw-announcement");
     const announcementName = document.querySelector("#announcement-name");
@@ -272,6 +278,8 @@
       pinballStart.textContent = "🎮 핀볼 시작!";
       pinballBoardWrap.replaceChildren();
       pinballBoardWrap.hidden = true;
+      pinballLegend.replaceChildren();
+      pinballLegend.hidden = true;
       pinballResult.textContent = "";
       pinballResult.hidden = true;
       pinballStatus.textContent = "";
@@ -771,13 +779,13 @@
       const svgNS = "http://www.w3.org/2000/svg";
       const width = Math.max(Math.max(300, pinballPanel.clientWidth - 48), 120 + (names.length - 1) * 48);
       const height = 720;
-      const rows = Math.max(12, Math.min(20, names.length + 5));
-      const firstPegY = 112;
-      const lastPegY = 584;
-      const slotY = 625;
-      const side = 30;
+      const rows = Math.max(18, Math.min(26, names.length + 7));
+      const firstPegY = 142;
+      const lastPegY = 590;
+      const floorY = 646;
+      const side = 48;
       const gap = (width - side * 2) / (names.length - 1);
-      const slotXs = names.map((_, index) => side + index * gap);
+      const startXs = names.map((_, index) => side + index * gap);
       const svg = document.createElementNS(svgNS, "svg");
       const add = (tag, attrs, text) => {
         const element = document.createElementNS(svgNS, tag);
@@ -791,9 +799,22 @@
       svg.setAttribute("width", String(width));
       svg.setAttribute("height", String(height));
       svg.setAttribute("role", "img");
-      svg.setAttribute("aria-label", "참가자별 핀볼 레이스 보드");
+      svg.setAttribute("aria-label", "참가자별 무작위 핀볼 낙하 보드");
       pinballBoardWrap.replaceChildren(svg);
       pinballBoardWrap.hidden = false;
+      pinballLegend.replaceChildren();
+      names.forEach((name, index) => {
+        const item = document.createElement("div");
+        item.className = "pinball-legend-item";
+        const swatch = document.createElement("span");
+        swatch.className = "pinball-legend-swatch";
+        swatch.style.backgroundColor = colors[index % colors.length];
+        const label = document.createElement("span");
+        label.textContent = `${index + 1}번 · ${name}`;
+        item.append(swatch, label);
+        pinballLegend.append(item);
+      });
+      pinballLegend.hidden = false;
       const defs = document.createElementNS(svgNS, "defs");
       const gradient = document.createElementNS(svgNS, "linearGradient");
       gradient.id = "pinball-board-bg";
@@ -810,95 +831,127 @@
       defs.append(gradient);
       svg.append(defs);
       add("rect", { x: 8, y: 8, width: width - 16, height: height - 16, rx: 24, fill: "url(#pinball-board-bg)", stroke: "#d8ffff", "stroke-width": 3 });
-      add("text", { x: width / 2, y: 48, fill: "#d8ffff", "font-size": 17, "font-weight": 800, "text-anchor": "middle" }, "PINBALL RACE");
-      add("path", { d: `M ${width / 2 - 14} 64 L ${width / 2} 78 L ${width / 2 + 14} 64`, fill: "none", stroke: "#a7fff1", "stroke-width": 4, "stroke-linecap": "round", "stroke-linejoin": "round" });
+      add("text", { x: width / 2, y: 42, fill: "#d8ffff", "font-size": 17, "font-weight": 800, "text-anchor": "middle" }, "PINBALL RACE");
+      add("path", { d: `M ${width / 2 - 14} 56 L ${width / 2} 70 L ${width / 2 + 14} 56`, fill: "none", stroke: "#a7fff1", "stroke-width": 4, "stroke-linecap": "round", "stroke-linejoin": "round" });
+      startXs.forEach((x, index) => add("text", { x, y: 96, class: "pinball-start-label" }, `${index + 1}번`));
       const pegRows = [];
+      const pegColumns = Math.max(10, Math.min(42, names.length * 2 + 5));
+      const pegSpacing = (width - 96) / (pegColumns - 1);
       for (let row = 0; row < rows; row++) {
         const pegY = firstPegY + (lastPegY - firstPegY) * row / (rows - 1);
-        const offset = (row % 2 ? 1 : -1) * gap * 0.22;
-        const rowPegs = slotXs.map(x => {
-          const pegX = Math.max(side + 4, Math.min(width - side - 4, x + offset));
-          return add("circle", { cx: pegX, cy: pegY, r: 5, class: "pinball-peg" });
-        });
+        const offset = row % 2 ? pegSpacing / 2 : 0;
+        const rowPegs = [];
+        for (let column = 0; column < pegColumns; column++) {
+          const baseX = 48 + column * pegSpacing + offset;
+          if (baseX > width - 48) continue;
+          const pegX = baseX + (Math.random() - 0.5) * pegSpacing * 0.12;
+          const element = add("circle", { cx: pegX, cy: pegY, r: 5.5, class: "pinball-peg" });
+          const peg = { element, x: pegX, y: pegY, radius: 5.5, lastEffectAt: -Infinity };
+          rowPegs.push(peg);
+        }
         pegRows.push(rowPegs);
       }
-      const slotRects = [];
-      const slotNumbers = [];
-      const slotLabels = [];
-      const slotWidth = Math.max(28, Math.min(70, gap * 0.82));
-      names.forEach((name, index) => {
-        slotRects.push(add("rect", { x: slotXs[index] - slotWidth / 2, y: slotY, width: slotWidth, height: 38, rx: 8, class: "pinball-slot" }));
-        slotNumbers.push(add("text", { x: slotXs[index], y: slotY + 17, class: "pinball-slot-label" }, String(index + 1)));
-        const maxNameLength = gap < 42 ? 3 : gap < 70 ? 5 : 8;
-        const displayName = name === `참가자 ${index + 1}`
-          ? `${index + 1}번`
-          : name.length > maxNameLength ? `${name.slice(0, maxNameLength - 1)}…` : name;
-        const label = add("text", { x: slotXs[index], y: slotY + 58, class: "pinball-slot-label" }, displayName);
-        label.setAttribute("font-size", gap < 55 ? "9" : gap < 75 ? "10" : "12");
-        label.setAttribute("aria-label", name);
-        slotLabels.push(label);
-      });
-      return { svg, rows, slotXs, pegRows, slotRects, slotNumbers, slotLabels, firstPegY, lastPegY, slotY, gap };
-    }
-
-    function buildPinballRoute(startLane, targetLane, laneCount, rows) {
-      const lanes = [startLane];
-      let lane = startLane;
-      for (let row = 0; row < rows; row++) {
-        const remaining = rows - row - 1;
-        const options = [lane - 1, lane, lane + 1].filter(next =>
-          next >= 0 && next < laneCount && Math.abs(next - targetLane) <= remaining);
-        lane = options[Math.floor(Math.random() * options.length)];
-        lanes.push(lane);
-      }
-      return lanes;
+      add("line", { x1: 24, y1: floorY, x2: width - 24, y2: floorY, class: "pinball-floor" });
+      add("text", { x: width / 2, y: 686, class: "pinball-finish-label" }, "FINISH");
+      return { svg, rows, startXs, pegRows, width, floorY, side: 24, ceilingY: 84, gap, firstPegY, lastPegY };
     }
 
     function createPinballRacer(name, index) {
       const svgNS = "http://www.w3.org/2000/svg";
-      const lanes = buildPinballRoute(index, index, pinballBoard.slotXs.length, pinballBoard.rows);
-      const points = [{ x: pinballBoard.slotXs[index], y: 82 }];
-      for (let row = 0; row < pinballBoard.rows; row++) {
-        const peg = pinballBoard.pegRows[row][lanes[row + 1]];
-        points.push({ x: Number(peg.getAttribute("cx")), y: Number(peg.getAttribute("cy")) });
-      }
-      points.push({ x: pinballBoard.slotXs[index], y: pinballBoard.slotY + 20 });
-      const pathData = points.map((point, pointIndex) => `${pointIndex ? "L" : "M"} ${point.x} ${point.y}`).join(" ");
-      const trail = document.createElementNS(svgNS, "path");
-      trail.setAttribute("d", pathData);
-      trail.setAttribute("class", "pinball-trail");
-      trail.setAttribute("stroke", colors[index % colors.length]);
-      const ball = document.createElementNS(svgNS, "circle");
       const radius = Math.max(6, Math.min(10, pinballBoard.gap * 0.14));
+      const x = pinballBoard.startXs[index] + (Math.random() - 0.5) * pinballBoard.gap * 0.16;
+      const y = 118;
+      const ball = document.createElementNS(svgNS, "circle");
       ball.setAttribute("r", String(radius));
       ball.setAttribute("class", "pinball-ball");
       ball.setAttribute("fill", colors[index % colors.length]);
-      ball.setAttribute("cx", String(points[0].x));
-      ball.setAttribute("cy", String(points[0].y));
+      ball.setAttribute("cx", String(x));
+      ball.setAttribute("cy", String(y));
       const tag = document.createElementNS(svgNS, "text");
       tag.setAttribute("class", "pinball-ball-tag");
-      tag.setAttribute("x", String(points[0].x));
-      tag.setAttribute("y", String(points[0].y + 3));
+      tag.setAttribute("x", String(x));
+      tag.setAttribute("y", String(y + 3));
       tag.textContent = String(index + 1);
-      const length = trail.getTotalLength();
-      trail.style.strokeDasharray = String(length);
-      trail.style.strokeDashoffset = String(length);
+      const rankTag = document.createElementNS(svgNS, "text");
+      rankTag.setAttribute("class", "pinball-rank-tag");
+      rankTag.style.display = "none";
       return {
-        name, index, lanes, trail, ball, tag, length,
-        duration: 3200 + Math.random() * 1800 + length * 0.12,
-        lastPegRow: -1,
+        name, index, ball, tag, rankTag, radius, x, y,
+        vx: (Math.random() - 0.5) * 90,
+        vy: 0,
+        previousY: y,
         finished: false
       };
+    }
+
+    function collidePinballPeg(racer, peg, now, reducedMotion) {
+      const dx = racer.x - peg.x;
+      const dy = racer.y - peg.y;
+      const minDistance = racer.radius + peg.radius;
+      const distanceSquared = dx * dx + dy * dy;
+      if (distanceSquared >= minDistance * minDistance) return;
+      const distance = Math.sqrt(distanceSquared) || 0.001;
+      const normalX = distanceSquared ? dx / distance : (Math.random() < 0.5 ? -1 : 1);
+      const normalY = distanceSquared ? dy / distance : 0;
+      const overlap = minDistance - distance + 0.1;
+      racer.x += normalX * overlap;
+      racer.y += normalY * overlap;
+      const normalSpeed = racer.vx * normalX + racer.vy * normalY;
+      if (normalSpeed < 0) {
+        const impulse = -(1 + 0.72) * normalSpeed;
+        racer.vx += impulse * normalX;
+        racer.vy += impulse * normalY;
+        const tangentKick = (Math.random() - 0.5) * 65;
+        racer.vx -= normalY * tangentKick;
+        racer.vy += normalX * tangentKick;
+      }
+      if (now - peg.lastEffectAt > 120) {
+        peg.lastEffectAt = now;
+        peg.element.classList.add("hit");
+        setTimeout(() => peg.element.classList.remove("hit"), 180);
+        if (!reducedMotion && now - lastBubbleSoundAt > 130) {
+          playBubbleSound(racer.index + Math.round(peg.x));
+          lastBubbleSoundAt = now;
+        }
+      }
+    }
+
+    function collidePinballBalls(first, second) {
+      const dx = second.x - first.x;
+      const dy = second.y - first.y;
+      const minDistance = first.radius + second.radius;
+      const distanceSquared = dx * dx + dy * dy;
+      if (distanceSquared >= minDistance * minDistance) return;
+      const distance = Math.sqrt(distanceSquared) || 0.001;
+      const normalX = distanceSquared ? dx / distance : (Math.random() < 0.5 ? -1 : 1);
+      const normalY = distanceSquared ? dy / distance : 0;
+      const overlap = minDistance - distance + 0.1;
+      first.x -= normalX * overlap / 2;
+      first.y -= normalY * overlap / 2;
+      second.x += normalX * overlap / 2;
+      second.y += normalY * overlap / 2;
+      const relativeSpeed = (second.vx - first.vx) * normalX + (second.vy - first.vy) * normalY;
+      if (relativeSpeed < 0) {
+        const impulse = -(1 + 0.55) * relativeSpeed / 2;
+        first.vx -= impulse * normalX;
+        first.vy -= impulse * normalY;
+        second.vx += impulse * normalX;
+        second.vy += impulse * normalY;
+      }
     }
 
     function finishPinballArrival(racer) {
       racer.finished = true;
       pinballFinished++;
       const rank = pinballFinished;
-      pinballBoard.slotNumbers[racer.index].textContent = rank <= pinballTarget ? "★" : `${rank}위`;
+      racer.rankTag.textContent = rank <= pinballTarget ? "★" : `${rank}위`;
+      racer.rankTag.setAttribute("x", String(racer.x));
+      racer.rankTag.setAttribute("y", String(racer.y - racer.radius - 6));
+      racer.rankTag.setAttribute("fill", rank <= pinballTarget ? "#d7ff70" : "#ffffff");
+      racer.rankTag.style.display = "";
       if (rank <= pinballTarget) {
         pinballWinners.push(racer.name);
-        pinballBoard.slotRects[racer.index].classList.add("winner");
+        racer.ball.classList.add("winner");
         pinballResult.textContent = `${racer.name} ${rank}번째 도착 · 당첨!`;
         showAnnouncement(racer.name, "당첨");
       } else {
@@ -942,8 +995,7 @@
       pinballWinners = [];
       pinballFinished = 0;
       pinballRacers = draw.names.map((name, index) => createPinballRacer(name, index));
-      pinballRacers.forEach(racer => pinballBoard.svg.append(racer.trail));
-      pinballRacers.forEach(racer => pinballBoard.svg.append(racer.ball, racer.tag));
+      pinballRacers.forEach(racer => pinballBoard.svg.append(racer.ball, racer.tag, racer.rankTag));
       pinballAnimating = true;
       pinballStart.disabled = true;
       pinballStart.textContent = "공들이 달리는 중...";
@@ -956,37 +1008,90 @@
       lastBubbleSoundAt = performance.now();
       playBubbleSound(2);
       const runId = pinballRunId;
-      const startTime = performance.now();
+      let lastFrame = performance.now();
+      let elapsed = 0;
       const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const gravity = reducedMotion ? 1500 : 900;
+      const rowSpacing = (pinballBoard.lastPegY - pinballBoard.firstPegY) / (pinballBoard.rows - 1);
       const animate = now => {
         if (runId !== pinballRunId || !pinballAnimating) return;
-        let unfinished = false;
-        pinballRacers.forEach(racer => {
-          if (racer.finished) return;
-          const duration = reducedMotion ? racer.duration / 5 : racer.duration;
-          const progress = Math.min((now - startTime) / duration, 1);
-          const travel = progress * progress * (3 - 2 * progress);
-          const distance = racer.length * travel;
-          const point = racer.trail.getPointAtLength(distance);
-          racer.trail.style.strokeDashoffset = String(racer.length - distance);
-          racer.ball.setAttribute("cx", String(point.x));
-          racer.ball.setAttribute("cy", String(point.y));
-          racer.tag.setAttribute("x", String(point.x));
-          racer.tag.setAttribute("y", String(point.y + 3));
-          const row = Math.min(pinballBoard.rows - 1, Math.floor(travel * (pinballBoard.rows + 1)) - 1);
-          if (row >= 0 && row > racer.lastPegRow) {
-            racer.lastPegRow = row;
-            const peg = pinballBoard.pegRows[row][racer.lanes[row + 1]];
-            peg.classList.add("hit");
-            setTimeout(() => peg.classList.remove("hit"), 180);
-            if (!reducedMotion && now - lastBubbleSoundAt > 130) {
-              playBubbleSound(racer.index + row);
-              lastBubbleSoundAt = now;
+        const frameDelta = Math.min((now - lastFrame) / 1000, 0.05);
+        lastFrame = now;
+        elapsed += frameDelta;
+        const steps = Math.max(1, Math.ceil(frameDelta / (1 / 120)));
+        const dt = frameDelta / steps;
+        for (let step = 0; step < steps; step++) {
+          pinballRacers.forEach(racer => {
+            if (racer.finished) return;
+            racer.previousY = racer.y;
+            racer.vy = Math.min(racer.vy + gravity * dt, 900);
+            racer.vx *= 0.999;
+            racer.x += racer.vx * dt;
+            racer.y += racer.vy * dt;
+            const minX = pinballBoard.side + racer.radius;
+            const maxX = pinballBoard.width - pinballBoard.side - racer.radius;
+            if (racer.x < minX) {
+              racer.x = minX;
+              racer.vx = Math.abs(racer.vx) * 0.72;
+            } else if (racer.x > maxX) {
+              racer.x = maxX;
+              racer.vx = -Math.abs(racer.vx) * 0.72;
+            }
+            const minY = pinballBoard.ceilingY + racer.radius;
+            if (racer.y < minY) {
+              racer.y = minY;
+              racer.vy = Math.abs(racer.vy) * 0.45;
+            }
+            const centerRow = Math.round((racer.y - pinballBoard.firstPegY) / rowSpacing);
+            for (let row = Math.max(0, centerRow - 1); row <= Math.min(pinballBoard.rows - 1, centerRow + 1); row++) {
+              pinballBoard.pegRows[row].forEach(peg => collidePinballPeg(racer, peg, now, reducedMotion));
+            }
+            const speed = Math.hypot(racer.vx, racer.vy);
+            if (speed > 900) {
+              racer.vx *= 900 / speed;
+              racer.vy *= 900 / speed;
+            }
+          });
+          for (let first = 0; first < pinballRacers.length; first++) {
+            for (let second = first + 1; second < pinballRacers.length; second++) {
+              const a = pinballRacers[first];
+              const b = pinballRacers[second];
+              if (!a.finished && !b.finished) collidePinballBalls(a, b);
             }
           }
-          if (progress === 1) finishPinballArrival(racer);
-          else unfinished = true;
+          const arrivals = [];
+          pinballRacers.forEach(racer => {
+            if (racer.finished || racer.y + racer.radius < pinballBoard.floorY) return;
+            const floorCenter = pinballBoard.floorY - racer.radius;
+            const distance = racer.y - racer.previousY;
+            const fraction = distance > 0
+              ? Math.max(0, Math.min(1, (floorCenter - racer.previousY) / distance))
+              : 1;
+            racer.y = floorCenter;
+            arrivals.push({ racer, fraction, tie: Math.random() });
+          });
+          arrivals.sort((a, b) => a.fraction - b.fraction || a.tie - b.tie);
+          arrivals.forEach(({ racer }) => finishPinballArrival(racer));
+        }
+        if (elapsed > 12) {
+          pinballRacers.filter(racer => !racer.finished)
+            .sort((a, b) => b.y - a.y)
+            .forEach(racer => {
+              racer.y = pinballBoard.floorY - racer.radius;
+              finishPinballArrival(racer);
+            });
+        }
+        pinballRacers.forEach(racer => {
+          racer.ball.setAttribute("cx", String(racer.x));
+          racer.ball.setAttribute("cy", String(racer.y));
+          racer.tag.setAttribute("x", String(racer.x));
+          racer.tag.setAttribute("y", String(racer.y + 3));
+          if (racer.rankTag.style.display !== "none") {
+            racer.rankTag.setAttribute("x", String(racer.x));
+            racer.rankTag.setAttribute("y", String(racer.y - racer.radius - 6));
+          }
         });
+        const unfinished = pinballRacers.some(racer => !racer.finished);
         if (unfinished) pinballFrame = requestAnimationFrame(animate);
         else finishPinballRace();
       };
